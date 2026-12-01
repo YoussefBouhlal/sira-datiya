@@ -9,6 +9,7 @@ import {
 import { galleryCopy } from './template-content.ts'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
+import { SocialMetadata } from './SocialMetadata.tsx'
 
 export function Overview({
   base,
@@ -25,6 +26,12 @@ export function Overview({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{copy.title}</title>
         <meta name="description" content={copy.description} />
+        <SocialMetadata
+          base={base}
+          language={language}
+          title={copy.title}
+          description={copy.description}
+        />
         <link
           rel="canonical"
           href={`https://siravuno.com${base}${language}/`}
