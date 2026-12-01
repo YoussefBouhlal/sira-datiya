@@ -8,6 +8,7 @@ import {
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
 import { galleryCopy } from './template-content.ts'
+import { SocialMetadata } from './SocialMetadata.tsx'
 
 export function Help({
   base,
@@ -27,6 +28,13 @@ export function Help({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{copy.heading}</title>
         <meta name="description" content={copy.description} />
+        <SocialMetadata
+          base={base}
+          language={language}
+          title={copy.heading}
+          description={copy.description}
+          path={`${page}/`}
+        />
         <link
           rel="canonical"
           href={`https://siravuno.com${base}${language}/${page}/`}

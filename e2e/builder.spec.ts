@@ -237,6 +237,73 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
   }
 })
 
+test('public social metadata matches every static page and serves its fictional image', async ({
+  browser,
+  baseURL,
+  request,
+}, testInfo) => {
+  const context = await browser.newContext({
+    ...testInfo.project.use,
+    baseURL,
+    javaScriptEnabled: false,
+  })
+  try {
+    const page = await context.newPage()
+    for (const language of publicLanguages) {
+      for (const path of publicPagePaths) {
+        expect((await page.goto(`./${language}/${path}`))?.status()).toBe(200)
+        const title = await page.title()
+        const description = await page
+          .locator('meta[name="description"]')
+          .getAttribute('content')
+        const canonical = await page
+          .locator('link[rel="canonical"]')
+          .getAttribute('href')
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+          'content',
+          title,
+        )
+        await expect(
+          page.locator('meta[name="twitter:title"]'),
+        ).toHaveAttribute('content', title)
+        await expect(
+          page.locator('meta[property="og:description"]'),
+        ).toHaveAttribute('content', description!)
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+          'content',
+          canonical!,
+        )
+        const number = publicTemplateNumbers.find(
+          (candidate) => path === `templates/${candidate}/`,
+        )
+        const imageUrl = `https://siravuno.com${new URL(baseURL!).pathname}public-preview/${previewFilename(language, number)}`
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          'content',
+          imageUrl,
+        )
+        await expect(
+          page.locator('meta[name="twitter:image"]'),
+        ).toHaveAttribute('content', imageUrl)
+        const response = await request.get(
+          new URL(new URL(imageUrl).pathname, baseURL).href,
+        )
+        expect(response.status()).toBe(200)
+        expect(response.headers()['content-type']).toContain('image/png')
+        const image = await response.body()
+        await expect(
+          page.locator('meta[property="og:image:width"]'),
+        ).toHaveAttribute('content', String(image.readUInt32BE(16)))
+        await expect(
+          page.locator('meta[property="og:image:height"]'),
+        ).toHaveAttribute('content', String(image.readUInt32BE(20)))
+        await expect(page.locator('script')).toHaveCount(0)
+      }
+    }
+  } finally {
+    await context.close()
+  }
+})
+
 for (const language of publicLanguages) {
   const copy = overviewCopy[language]
   test(`public ${language} overview is readable without JavaScript and unknown routes remain 404`, async ({

@@ -1,6 +1,7 @@
 import { ArrowRight, FileText } from 'lucide-react'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
+import { SocialMetadata } from './SocialMetadata.tsx'
 import {
   languageNames,
   overviewCopy,
@@ -37,6 +38,14 @@ export function TemplatePages({
         <meta
           name="description"
           content={template?.description ?? copy.description}
+        />
+        <SocialMetadata
+          base={base}
+          language={language}
+          title={title}
+          description={template?.description ?? copy.description}
+          path={path}
+          number={number}
         />
         <link
           rel="canonical"
