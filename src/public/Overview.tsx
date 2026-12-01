@@ -32,6 +32,20 @@ export function Overview({
           title={copy.title}
           description={copy.description}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebApplication',
+              '@id': `https://siravuno.com${base}#application`,
+              name: 'Siravuno',
+              description: copy.description,
+              inLanguage: publicLanguages,
+              url: `https://siravuno.com${base}`,
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
         <link
           rel="canonical"
           href={`https://siravuno.com${base}${language}/`}

@@ -89,7 +89,21 @@ describe('public overview', () => {
         ).toEqual(
           publicLanguages.map((alternative) => `${base}${alternative}/`),
         )
-        expect(parsed.querySelector('script')).toBeNull()
+        const scripts = parsed.querySelectorAll('script')
+        expect(scripts).toHaveLength(1)
+        const structuredData = scripts[0]!
+        expect(structuredData.getAttributeNames()).toEqual(['type'])
+        expect(structuredData.type).toBe('application/ld+json')
+        expect(structuredData.parentElement?.tagName).toBe('HEAD')
+        expect(JSON.parse(structuredData.textContent!)).toEqual({
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          '@id': `https://siravuno.com${base}#application`,
+          name: 'Siravuno',
+          description: overviewCopy[language].description,
+          inLanguage: ['en', 'fr', 'ar'],
+          url: `https://siravuno.com${base}`,
+        })
         expect(parsed.querySelector('img')?.getAttribute('src')).toBe(
           `${base}public-preview/${previewFilename(language)}`,
         )
@@ -103,6 +117,30 @@ describe('public overview', () => {
       }
     },
   )
+
+  it('preserves JSON text without allowing HTML to escape the data block', () => {
+    const description =
+      '</script><script src="https://example.invalid/"></script><!-- & "quoted"'
+    const originalDescription = overviewCopy.en.description
+    overviewCopy.en.description = description
+    try {
+      const parsed = new DOMParser().parseFromString(
+        renderToStaticMarkup(<Overview base="/" />),
+        'text/html',
+      )
+      const scripts = parsed.querySelectorAll('script')
+      expect(scripts).toHaveLength(1)
+      expect(scripts[0]?.getAttributeNames()).toEqual(['type'])
+      expect(scripts[0]?.type).toBe('application/ld+json')
+      expect(scripts[0]?.textContent).not.toContain('<')
+      expect(JSON.parse(scripts[0]!.textContent!).description).toBe(description)
+      expect(parsed.querySelector('main h1')?.textContent).toBe(
+        overviewCopy.en.heading,
+      )
+    } finally {
+      overviewCopy.en.description = originalDescription
+    }
+  })
 
   it.each(publicLanguages)(
     'contains no effects that read or change a visitor draft on %s browser render',
@@ -191,7 +229,12 @@ describe('public social metadata', () => {
           expect(nodes, name).toHaveLength(1)
           expect(nodes[0]?.getAttribute('content'), name).toBe(content)
         }
-        expect(parsed.querySelector('script')).toBeNull()
+        const scripts = parsed.querySelectorAll('script')
+        expect(scripts).toHaveLength(path === '' ? 1 : 0)
+        if (path === '') {
+          expect(scripts[0]?.type).toBe('application/ld+json')
+          expect(scripts[0]?.getAttributeNames()).toEqual(['type'])
+        }
         expect(storage).not.toHaveBeenCalled()
       } finally {
         storage.mockRestore()

@@ -20,6 +20,7 @@ import {
   overviewCopy,
   previewFilename,
   publicLanguages,
+  type PublicLanguage,
 } from '../src/public/content'
 import {
   galleryCopy,
@@ -36,6 +37,28 @@ const analyticsEnabled =
 const analyticsScriptURL = analyticsEnabled
   ? `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
   : ''
+
+async function expectOverviewStructuredData(
+  page: Page,
+  base: string,
+  language: PublicLanguage,
+) {
+  await expect(page.locator('script')).toHaveCount(1)
+  const data = page.locator('head > script[type="application/ld+json"]')
+  await expect(data).toHaveCount(1)
+  expect(await data.evaluate((element) => element.getAttributeNames())).toEqual(
+    ['type'],
+  )
+  expect(JSON.parse((await data.textContent())!)).toEqual({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `https://siravuno.com${base}#application`,
+    name: 'Siravuno',
+    description: overviewCopy[language].description,
+    inLanguage: ['en', 'fr', 'ar'],
+    url: `https://siravuno.com${base}`,
+  })
+}
 
 test.beforeEach(async ({ context }) => {
   await context.route('https://**/*', async (route) => {
@@ -296,7 +319,15 @@ test('public social metadata matches every static page and serves its fictional 
         await expect(
           page.locator('meta[property="og:image:height"]'),
         ).toHaveAttribute('content', String(image.readUInt32BE(20)))
-        await expect(page.locator('script')).toHaveCount(0)
+        if (path === '') {
+          await expectOverviewStructuredData(
+            page,
+            new URL(baseURL!).pathname,
+            language,
+          )
+        } else {
+          await expect(page.locator('script')).toHaveCount(0)
+        }
       }
     }
   } finally {
@@ -331,7 +362,11 @@ for (const language of publicLanguages) {
         'dir',
         language === 'ar' ? 'rtl' : 'ltr',
       )
-      await expect(page.locator('script')).toHaveCount(0)
+      await expectOverviewStructuredData(
+        page,
+        new URL(baseURL!).pathname,
+        language,
+      )
       const source = await response!.text()
       expect(source).toContain('JSON')
       expect(source).not.toMatch(/siravuno\.cv|gtag|dataLayer/)
@@ -397,7 +432,7 @@ for (const language of publicLanguages) {
     }
   })
 
-  test(`public ${language} overview never touches private storage or loads scripts and renders accessibly`, async ({
+  test(`public ${language} overview never touches private storage or loads executable scripts and renders accessibly`, async ({
     page,
     baseURL,
   }, testInfo) => {
@@ -447,6 +482,11 @@ for (const language of publicLanguages) {
       ),
     ).toEqual([])
     expect(await page.content()).not.toContain(saved.cv.summary)
+    await expectOverviewStructuredData(
+      page,
+      new URL(baseURL!).pathname,
+      language,
+    )
     await expect(page).toHaveTitle(copy.title)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

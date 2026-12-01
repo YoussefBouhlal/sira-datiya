@@ -175,8 +175,13 @@ Agreed November 28, 2026: the explicit Use this template action on each translat
 template-detail page directly applies the chosen template in the builder. This
 supersedes the earlier proposal-only rule: clicking the action is confirmation;
 there is no second Apply dialog. Public gallery cards still open detail pages,
-and generic Open CV builder links remain parameter-free. Public rendering stays
-script-free and never reads or writes a draft.
+and generic Open CV builder links remain parameter-free. Public rendering never
+reads or writes a draft or runs executable scripts. Each public overview permits
+one inline, non-executable JSON-LD block describing the same Siravuno application
+with its localized description and supported languages. Its application identity
+and URL point to the base-prefixed builder; page canonicals remain localized.
+Other public pages remain entirely script-free. Structured data contains only
+public product facts, never saved preferences, CV content, prices, or reviews.
 
 The action links to the base-prefixed builder with `?template=<number>`. The
 builder validates one exact permanent catalog number against the registry, not

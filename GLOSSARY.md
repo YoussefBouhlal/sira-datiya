@@ -56,6 +56,9 @@ _Avoid_: Interface language, CV language
 **Public page**:
 Product, template, or help information available independently of a person's CV. Any CV examples on a public page are fictional template samples, not personal drafts.
 
+**Public overview**:
+A public page describing Siravuno as a CV builder. Translated public overviews describe the same application, not separate products or templates.
+
 **Public page language**:
 The language of a public page's information and navigation, independent of the person's document language.
 
