@@ -11,7 +11,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run check:builder-thumbnails && tsc -b && vite build",
+    "generate:builder-thumbnails": "node scripts/generate-builder-thumbnails.mjs",
+    "check:builder-thumbnails": "node scripts/generate-builder-thumbnails.mjs --check",
     "generate:public-preview": "node scripts/generate-public-preview.mjs",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -b",

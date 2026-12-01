@@ -19,6 +19,9 @@ vi.mock('../features/pdf-export', () => ({
   default: ({ cv }: { cv: CvData }) => (
     <p>{cv.personal.fullName || 'Empty CV preview'}</p>
   ),
+}))
+
+vi.mock('../features/template-picker/TemplateThumbnail', () => ({
   TemplateThumbnail: () => <span>Fictional template thumbnail</span>,
 }))
 

@@ -9,7 +9,7 @@ import { ColorSettings } from './ColorSettings'
 type TemplateGalleryProps = {
   options: readonly TemplateOption[]
   selectedId: string
-  renderThumbnail: (template: TemplateOption) => ReactNode
+  renderThumbnail: (template: TemplateOption, compact?: boolean) => ReactNode
   onClose: () => void
   onApply: (id: string) => void
 }
@@ -83,7 +83,7 @@ export function TemplatePicker({
   options: readonly TemplateOption[]
   appearance: Appearance
   onChange: (appearance: Appearance) => void
-  renderThumbnail: (template: TemplateOption) => ReactNode
+  renderThumbnail: (template: TemplateOption, compact?: boolean) => ReactNode
 }) {
   const { t } = useTranslation()
   const groupId = useId()
@@ -99,7 +99,7 @@ export function TemplatePicker({
         </legend>
         <div className="selected-template">
           <div className="selected-template-thumbnail" aria-hidden="true">
-            {renderThumbnail(selected)}
+            {renderThumbnail(selected, true)}
           </div>
           <div className="selected-template-details">
             <button
