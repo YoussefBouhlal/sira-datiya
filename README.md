@@ -46,6 +46,12 @@ renderer changes with `npm run generate:public-preview`. The generator resolves
 the permanent template numbers through the registry and renders the first A4 page;
 it never reads a private draft or ships the PDF engine to public pages.
 
+Builder galleries separately use committed WebP samples for all thirty templates
+in all three languages, at 640px and 1100px widths. Run
+`npm run generate:builder-thumbnails` after relevant template, sample, font, or
+dependency changes. `npm run build` checks the source fingerprint, coverage, and
+image hashes without regenerating samples. See the [template guide](docs/templates.md).
+
 ### Missing pages
 
 The build emits a script-free `404.html` for GitHub Pages with English, French,

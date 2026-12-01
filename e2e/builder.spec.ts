@@ -1185,7 +1185,7 @@ test('document language detects, switches, restores and resets without translati
   await expectThumbnailInk(
     page
       .getByRole('button', { name: 'Examiner 002', exact: true })
-      .locator('canvas'),
+      .locator('img'),
   )
   await page
     .getByRole('button', { name: 'Utiliser ce modèle', exact: true })
@@ -1330,7 +1330,7 @@ test('Arabic templates render local fonts and download selectable mixed-script P
     await expectThumbnailInk(
       gallery
         .getByRole('button', { name: `معاينة ${name}`, exact: true })
-        .locator('canvas'),
+        .locator('img'),
     )
     await gallery
       .getByRole('button', { name: 'استخدام القالب', exact: true })
@@ -1470,10 +1470,18 @@ async function expectThumbnailInk(canvas: Locator) {
   await expect
     .poll(() =>
       canvas.evaluate((element) => {
-        if (!(element instanceof HTMLCanvasElement)) return 0
-        const { data } = element
+        let target: HTMLCanvasElement
+        if (element instanceof HTMLImageElement) {
+          if (!element.complete || !element.naturalWidth) return 0
+          target = document.createElement('canvas')
+          target.width = element.naturalWidth
+          target.height = element.naturalHeight
+          target.getContext('2d')!.drawImage(element, 0, 0)
+        } else if (element instanceof HTMLCanvasElement) target = element
+        else return 0
+        const { data } = target
           .getContext('2d')!
-          .getImageData(0, 0, element.width, element.height)
+          .getImageData(0, 0, target.width, target.height)
         let ink = 0
         for (let offset = 0; offset < data.length; offset += 4)
           if (
@@ -1544,6 +1552,37 @@ async function downloadBytes(download: Download): Promise<Buffer> {
   return Buffer.concat(chunks)
 }
 
+test('builder samples load without PDF assets and remain selectable after image failure', async ({
+  page,
+}) => {
+  const pdfRequests: string[] = []
+  page.on('request', (request) => {
+    if (/react-pdf|pdf\.worker|PdfCanvas|\/Document-/i.test(request.url()))
+      pdfRequests.push(request.url())
+  })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  const choice = page.getByRole('button', { name: 'Inspect 003', exact: true })
+  await expectThumbnailInk(choice.locator('img'))
+  await expect(page.locator('.template-thumbnail canvas')).toHaveCount(0)
+  expect(pdfRequests).toEqual([])
+  await page.route('**/builder-thumbnails/*.webp', (route) => route.abort())
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: 'Choose a template' }),
+  ).toBeVisible()
+  await expect(choice.locator('.thumbnail-placeholder')).toContainText(
+    'Preview unavailable',
+  )
+  await choice.click()
+  await expect(choice).toHaveAttribute('aria-pressed', 'true')
+  expect(pdfRequests).toEqual([])
+  await page
+    .getByRole('button', { name: 'Use this template', exact: true })
+    .click()
+  await expect(page.getByLabel('Full name', { exact: true })).toBeEditable()
+})
+
 test('empty CVs start with template samples before editing and resume entered content', async ({
   page,
   isMobile,
@@ -1566,7 +1605,7 @@ test('empty CVs start with template samples before editing and resume entered co
     exact: true,
   })
   await expect(defaultChoice).toHaveAttribute('aria-pressed', 'true')
-  await expectThumbnailInk(defaultChoice.locator('canvas'))
+  await expectThumbnailInk(defaultChoice.locator('img'))
   for (const width of isMobile ? [390, 320] : [1440, 800, 700]) {
     await page.setViewportSize({ width, height: 844 })
     await expect(
@@ -1617,7 +1656,7 @@ test('empty CVs start with template samples before editing and resume entered co
     0,
   )
   await expect(entry.locator('.pdf-paper')).toHaveCount(0)
-  await expectThumbnailInk(candidate.locator('canvas'))
+  await expectThumbnailInk(candidate.locator('img'))
   await expect(
     entry.getByRole('button', { name: 'Use this template', exact: true }),
   ).toBeInViewport()
@@ -3867,18 +3906,18 @@ test('template gallery supports thumbnails, cancellation and responsive selectio
   }
   for (const option of await gallery.locator('.template-option').all()) {
     await option.scrollIntoViewIfNeeded()
-    await expectThumbnailInk(option.locator('canvas'))
+    await expectThumbnailInk(option.locator('img'))
   }
   await page.setViewportSize({ width: isMobile ? 390 : 1440, height: 900 })
   await expectThumbnailInk(
     gallery
       .getByRole('button', { name: 'Inspect 001', exact: true })
-      .locator('canvas'),
+      .locator('img'),
   )
   await expectThumbnailInk(
     gallery
       .getByRole('button', { name: 'Inspect 002', exact: true })
-      .locator('canvas'),
+      .locator('img'),
   )
   await gallery.screenshot({
     path: test.info().outputPath('template-gallery.png'),

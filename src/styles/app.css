@@ -1171,17 +1171,20 @@ button {
   outline-offset: 4px;
 }
 .template-thumbnail {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   overflow: hidden;
 }
-.template-thumbnail canvas {
+.template-thumbnail img {
   display: block;
   width: 100%;
   height: auto;
 }
 .thumbnail-placeholder {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

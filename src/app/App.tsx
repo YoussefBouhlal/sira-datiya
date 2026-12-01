@@ -22,7 +22,11 @@ import {
   editorSteps,
   type EditorStep,
 } from '../features/cv-editor'
-import { TemplatePicker, TemplateStart } from '../features/template-picker'
+import {
+  TemplatePicker,
+  TemplateStart,
+  TemplateThumbnail,
+} from '../features/template-picker'
 import { templateRegistry } from '../templates/registry'
 import type { TemplateOption } from '../templates/types'
 import { DocumentActions } from './DocumentActions'
@@ -31,11 +35,6 @@ import { LanguageProvider } from '../i18n/react'
 import { translate, type Language } from '../i18n/messages'
 
 const PdfWorkspace = lazy(() => import('../features/pdf-export'))
-const TemplateThumbnail = lazy(() =>
-  import('../features/pdf-export').then((module) => ({
-    default: module.TemplateThumbnail,
-  })),
-)
 type Confirmation =
   { kind: 'example' | 'reset' } | { kind: 'restore'; document: CvDocument }
 
@@ -119,18 +118,8 @@ export default function App() {
     setConfirmation(null)
   }
 
-  function renderThumbnail(option: TemplateOption) {
-    return (
-      <Suspense
-        fallback={
-          <span className="thumbnail-placeholder">
-            <LoaderCircle size={18} className="spin" />
-          </span>
-        }
-      >
-        <TemplateThumbnail template={templateRegistry.resolve(option.id)} />
-      </Suspense>
-    )
+  function renderThumbnail(option: TemplateOption, compact = false) {
+    return <TemplateThumbnail template={option} compact={compact} />
   }
 
   return (
