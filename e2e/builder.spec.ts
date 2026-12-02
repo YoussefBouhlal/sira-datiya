@@ -641,6 +641,51 @@ for (const language of publicLanguages) {
             for (const paragraph of section.paragraphs)
               await expect(page.locator('main')).toContainText(paragraph)
           }
+          if (path === 'help/') {
+            expect(copy.sections.map((section) => section.id)).toEqual([
+              'saving',
+              'backup',
+              'restore',
+              'pdf',
+              'language',
+              'recovery',
+            ])
+            const sample = page.locator('.help-sample')
+            const image = sample.locator('img')
+            await expect(image).toHaveAttribute(
+              'alt',
+              helpCopy[language].arabicSample.alt,
+            )
+            await expect(image).toHaveAttribute('loading', 'lazy')
+            await expect(sample.locator('figcaption')).toHaveText(
+              helpCopy[language].arabicSample.caption,
+            )
+            await expect(sample.locator('a')).toHaveAttribute(
+              'href',
+              `${base}ar/templates/001/`,
+            )
+            await expect(sample.locator('a')).toHaveAttribute('hreflang', 'ar')
+            await expect(
+              page.getByRole('link', {
+                name: helpCopy[language].answerLinks.privacy,
+                exact: true,
+              }),
+            ).toHaveAttribute('href', `${base}${language}/privacy/`)
+            for (const target of ['backup', 'restore', 'pdf'] as const)
+              await expect(
+                page.getByRole('link', {
+                  name: helpCopy[language].answerLinks[target],
+                  exact: true,
+                }),
+              ).toHaveAttribute('href', `#${target}`)
+            await sample.locator('a').click()
+            await expect(page).toHaveURL(
+              new URL('ar/templates/001/', baseURL).href,
+            )
+            await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+          } else {
+            await expect(page.locator('.help-sample')).toHaveCount(0)
+          }
         } else {
           await expect(page.locator('main')).toContainText(
             path === 'templates/'

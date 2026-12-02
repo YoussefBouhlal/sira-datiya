@@ -3,6 +3,7 @@ import type { PublicTemplateNumber } from './template-content.ts'
 
 const sizes = {
   overview: '(max-width: 640px) 270px, 290px',
+  help: '(max-width: 400px) calc(100vw - 76px), 290px',
   detail:
     '(max-width: 640px) 270px, (max-width: 660px) calc(100vw - 40px), 620px',
   gallery:
@@ -23,7 +24,8 @@ export function PublicSampleImage({
   placement: keyof typeof sizes
 }) {
   const stem = `${base}public-preview/${previewFilename(language, number).slice(0, -4)}`
-  const secondary = placement === 'gallery' && number !== '001'
+  const secondary =
+    placement === 'help' || (placement === 'gallery' && number !== '001')
   return (
     <picture>
       <source

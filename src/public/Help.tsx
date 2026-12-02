@@ -9,6 +9,7 @@ import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
 import { galleryCopy } from './template-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
+import { PublicSampleImage } from './PublicSampleImage.tsx'
 
 export function Help({
   base,
@@ -106,6 +107,53 @@ export function Help({
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
+                {page === 'help' && section.id === 'saving' && (
+                  <p>
+                    <a href={`${base}${language}/privacy/`}>
+                      {helpCopy[language].answerLinks.privacy}
+                    </a>
+                  </p>
+                )}
+                {page === 'help' && section.id === 'language' && (
+                  <>
+                    <figure className="help-sample">
+                      <a
+                        className="sample-stage"
+                        href={`${base}ar/templates/001/`}
+                        hrefLang="ar"
+                      >
+                        <PublicSampleImage
+                          base={base}
+                          language="ar"
+                          placement="help"
+                          alt={helpCopy[language].arabicSample.alt}
+                        />
+                      </a>
+                      <figcaption>
+                        {helpCopy[language].arabicSample.caption}
+                      </figcaption>
+                    </figure>
+                    <p>
+                      <a href={`${base}ar/templates/001/`} hrefLang="ar">
+                        {helpCopy[language].arabicSample.link}
+                      </a>
+                    </p>
+                    <p>
+                      <a href="#pdf">{helpCopy[language].answerLinks.pdf}</a>
+                    </p>
+                  </>
+                )}
+                {page === 'help' && section.id === 'recovery' && (
+                  <ul>
+                    {(['backup', 'restore'] as const).map((target) => (
+                      <li key={target}>
+                        <a href={`#${target}`}>
+                          {helpCopy[language].answerLinks[target]}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             ))}
           </div>
