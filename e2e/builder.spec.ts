@@ -374,6 +374,14 @@ for (const language of publicLanguages) {
         copy.heading,
       )
       await expect(
+        page
+          .locator('.introduction')
+          .getByText(copy.pricingNote, { exact: true }),
+      ).toBeVisible()
+      await expect(page.locator('.storage-copy')).toContainText(
+        'Google Analytics',
+      )
+      await expect(
         page.getByRole('link', { name: copy.builder }).first(),
       ).toHaveAttribute('href', new URL(baseURL!).pathname)
       await expect(page.locator('html')).toHaveAttribute('lang', language)
