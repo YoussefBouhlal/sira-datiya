@@ -12,6 +12,7 @@ type OverviewCopy = {
   languages: string
   lead: string
   languageNote: string
+  pricingNote: string
   imageAlt: string
   template: string
   fictional: string
@@ -38,6 +39,8 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     lead: 'Your experience, your words, your next chapter. Create a CV, choose its presentation, and download a PDF. No account required.',
     languageNote:
       'English, French and Arabic, including right-to-left Arabic layouts. Changing language translates default labels, not your written content.',
+    pricingNote:
+      'Creating a CV, using the included templates, and exporting PDFs are currently free. No account or subscription is required.',
     imageAlt:
       'Template 001 showing a fictional English CV with profile, experience, education and skills in a single-column layout.',
     template: 'Template 001',
@@ -63,6 +66,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
       'The builder stores one current CV in this browser profile. CV editing, portrait processing and PDF generation run on your device. There is no cloud sync or account recovery.',
       'Browser storage is not encrypted or a permanent backup. Clearing site data or using private browsing can remove your CV. Download a JSON backup from the document actions menu to keep a copy, then restore that file when needed.',
       'Opening this overview does not load or change your draft. Returning to the builder keeps your saved content and document language.',
+      'On-device CV processing does not mean zero data collection. The production builder loads Google Analytics without an opt-in prompt when a valid measurement ID is configured. Public pages contain no analytics. See the privacy page for collection details and limitations.',
     ],
     exportHeading: 'A note about PDF exports',
     exportNote:
@@ -81,6 +85,8 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     lead: 'Votre expérience, vos mots, votre prochaine étape. Créez un CV, choisissez sa présentation et téléchargez un PDF. Aucun compte nécessaire.',
     languageNote:
       'Anglais, français et arabe, avec des mises en page arabes de droite à gauche. Changer de langue traduit les libellés par défaut, pas le contenu que vous avez rédigé.',
+    pricingNote:
+      'La création d’un CV, l’utilisation des modèles inclus et l’export de PDF sont actuellement gratuits. Aucun compte ni abonnement n’est nécessaire.',
     imageAlt:
       'Modèle 001 présentant un CV fictif en français avec profil, expérience, formation et compétences dans une mise en page à une colonne.',
     template: 'Modèle 001',
@@ -109,6 +115,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
       'L’éditeur conserve un seul CV actuel dans ce profil de navigateur. La modification du CV, le traitement du portrait et la création du PDF s’effectuent sur votre appareil. Il n’y a ni synchronisation cloud ni récupération de compte.',
       'Le stockage du navigateur n’est ni chiffré ni une sauvegarde permanente. Effacer les données du site ou utiliser la navigation privée peut supprimer votre CV. Téléchargez une sauvegarde JSON depuis le menu d’actions du document pour en conserver une copie, puis restaurez ce fichier si nécessaire.',
       'Ouvrir cette présentation ne charge ni ne modifie votre brouillon. Le retour à l’éditeur conserve votre contenu enregistré et la langue du document.',
+      'Le traitement du CV sur votre appareil ne signifie pas une absence de collecte de données. Le créateur en production charge Google Analytics sans consentement préalable dans l’application lorsqu’un identifiant de mesure valide est configuré. Les pages publiques ne contiennent aucune analyse d’audience. Consultez la page de confidentialité pour connaître les détails et les limites de cette collecte.',
     ],
     exportHeading: 'À propos des exports PDF',
     exportNote:
@@ -127,6 +134,8 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     lead: 'خبرتك وكلماتك وخطوتك القادمة. أنشئ سيرة ذاتية واختر طريقة عرضها ونزّل ملف PDF. لا تحتاج إلى حساب.',
     languageNote:
       'الإنجليزية والفرنسية والعربية، مع تخطيطات عربية من اليمين إلى اليسار. يترجم تغيير اللغة التسميات الافتراضية، وليس المحتوى الذي كتبته.',
+    pricingNote:
+      'إنشاء السيرة الذاتية واستخدام القوالب المضمّنة وتصدير ملفات PDF مجاني حاليًا. لا تحتاج إلى حساب أو اشتراك.',
     imageAlt:
       'القالب 001 يعرض سيرة ذاتية عربية خيالية تضم النبذة والخبرة والتعليم والمهارات في تخطيط بعمود واحد.',
     template: 'القالب 001',
@@ -152,6 +161,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
       'يحتفظ المحرر بسيرة ذاتية حالية واحدة في ملف تعريف هذا المتصفح. يجري تحرير السيرة ومعالجة الصورة وإنشاء ملف PDF على جهازك. لا توجد مزامنة سحابية أو استعادة عبر حساب.',
       'تخزين المتصفح غير مشفّر وليس نسخة احتياطية دائمة. قد يؤدي مسح بيانات الموقع أو استخدام التصفح الخاص إلى إزالة سيرتك الذاتية. نزّل نسخة احتياطية بصيغة JSON من قائمة إجراءات المستند للاحتفاظ بها، ثم استعد الملف عند الحاجة.',
       'لا يؤدي فتح صفحة التعريف هذه إلى تحميل مسودتك أو تغييرها. يحافظ الرجوع إلى المحرر على محتواك المحفوظ ولغة المستند.',
+      'لا تعني معالجة السيرة على جهازك انعدام جمع البيانات. يحمّل المحرر في بيئة الإنتاج Google Analytics دون طلب موافقة مسبقة داخل التطبيق عند إعداد معرّف قياس صالح. لا تتضمن الصفحات العامة تحليلات. راجع صفحة الخصوصية لمعرفة تفاصيل الجمع وحدوده.',
     ],
     exportHeading: 'ملاحظة حول تصدير PDF',
     exportNote:

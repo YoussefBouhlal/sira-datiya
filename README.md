@@ -2,6 +2,14 @@
 
 A local-first CV builder made with React, TypeScript, and Vite. No login or CV backend is required, and fonts are bundled with the app. Create a CV through six sections, switch between independently registered templates, and export a PDF.
 
+Creating a CV, using the included templates, and exporting PDFs are currently
+free. No account or subscription is required. This describes the current offering,
+not a promise of permanent pricing. The English, French, and Arabic public
+overviews describe the product, supported languages, accounts and pricing,
+browser storage, PDF export, and limitations. On-device CV processing does not
+mean zero data collection: the production builder can load Google Analytics as
+disclosed on the privacy pages; public pages remain analytics-free.
+
 **Live app:** [Open Siravuno](http://siravuno.com/)
 
 ## Get started

@@ -7,6 +7,8 @@ import { Overview } from './Overview'
 import { Help } from './Help'
 import { TemplatePages } from './TemplatePages'
 import { overviewCopy, previewFilename, publicLanguages } from './content'
+import { helpCopy } from './help-content'
+import { privacyCopy } from './privacy-content'
 import {
   galleryCopy,
   publicPagePaths,
@@ -118,6 +120,30 @@ describe('public overview', () => {
           parsed.querySelector('.builder-link')?.getAttribute('href'),
         ).toBe(base)
         expect(parsed.querySelector('main')?.textContent).toContain('JSON')
+        expect(parsed.querySelector('.introduction')?.textContent).toContain(
+          overviewCopy[language].pricingNote,
+        )
+        for (const text of [
+          overviewCopy[language].lead,
+          overviewCopy[language].languageNote,
+          ...overviewCopy[language].facts.map((fact) => fact.body),
+          ...overviewCopy[language].storage,
+          overviewCopy[language].exportNote,
+        ]) {
+          expect(parsed.querySelector('main')?.textContent).toContain(text)
+        }
+        expect(parsed.querySelector('.storage-copy')?.textContent).toContain(
+          'Google Analytics',
+        )
+        for (const [path, heading] of [
+          ['help', helpCopy[language].heading],
+          ['privacy', privacyCopy[language].heading],
+        ]) {
+          expect(
+            parsed.querySelector(`footer a[href="${base}${language}/${path}/"]`)
+              ?.textContent,
+          ).toBe(heading)
+        }
         expect(storage).not.toHaveBeenCalled()
       } finally {
         storage.mockRestore()

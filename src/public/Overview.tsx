@@ -93,6 +93,7 @@ export function Overview({
             <h1 id="page-title">{copy.heading}</h1>
             <p className="lead">{copy.lead}</p>
             <p className="language-note">{copy.languageNote}</p>
+            <p className="language-note">{copy.pricingNote}</p>
           </section>
           <figure className="template-example">
             <div className="sample-stage">
