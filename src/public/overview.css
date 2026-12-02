@@ -396,6 +396,18 @@ figcaption {
 .help-sections {
   padding-bottom: 40px;
 }
+.help-sample {
+  margin: 24px 0 0;
+  max-width: 330px;
+}
+.help-sample .sample-stage img {
+  width: 100%;
+  height: auto;
+}
+.help-sample figcaption {
+  display: block;
+  width: 100%;
+}
 @media (max-width: 640px) {
   .template-grid {
     grid-template-columns: 1fr;

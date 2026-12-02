@@ -80,6 +80,49 @@ describe('public help pages', () => {
                 )
             }
             expect(parsed.querySelector('script')).toBeNull()
+            if (page === 'help') {
+              expect(copy.sections.map((section) => section.id)).toEqual([
+                'saving',
+                'backup',
+                'restore',
+                'pdf',
+                'language',
+                'recovery',
+              ])
+              const sample = parsed.getElementById('language')?.parentElement
+              const image = sample?.querySelector('img')
+              expect(parsed.querySelectorAll('main img')).toHaveLength(1)
+              expect(image?.getAttribute('alt')).toBe(
+                helpCopy[language].arabicSample.alt,
+              )
+              expect(image?.getAttribute('src')).toBe(
+                `${base}public-preview/template-001-ar-900.webp`,
+              )
+              expect(image?.getAttribute('loading')).toBe('lazy')
+              expect(image?.getAttribute('fetchpriority')).toBeNull()
+              expect(image?.getAttribute('width')).toBe('900')
+              expect(image?.getAttribute('height')).toBe('1273')
+              expect(sample?.querySelector('figcaption')?.textContent).toBe(
+                helpCopy[language].arabicSample.caption,
+              )
+              expect(
+                sample
+                  ?.querySelector('a[href$="ar/templates/001/"]')
+                  ?.getAttribute('href'),
+              ).toBe(`${base}ar/templates/001/`)
+              expect(sample?.querySelector('a[href="#pdf"]')).not.toBeNull()
+              const saving = parsed.getElementById('saving')?.parentElement
+              expect(
+                saving?.querySelector(`a[href="${base}${language}/privacy/"]`),
+              ).not.toBeNull()
+              const recovery = parsed.getElementById('recovery')?.parentElement
+              for (const target of ['backup', 'restore'])
+                expect(
+                  recovery?.querySelector(`a[href="#${target}"]`),
+                ).not.toBeNull()
+            } else {
+              expect(parsed.querySelector('.help-sample')).toBeNull()
+            }
             expect(storage).not.toHaveBeenCalled()
           } finally {
             storage.mockRestore()
