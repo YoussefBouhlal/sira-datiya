@@ -105,8 +105,15 @@ describe('public overview', () => {
           url: `https://siravuno.com${base}`,
         })
         expect(parsed.querySelector('img')?.getAttribute('src')).toBe(
-          `${base}public-preview/${previewFilename(language)}`,
+          `${base}public-preview/${previewFilename(language).slice(0, -4)}-900.webp`,
         )
+        expect(parsed.querySelector('img')?.getAttribute('loading')).toBe(
+          'eager',
+        )
+        expect(parsed.querySelector('source')?.getAttribute('sizes')).toBe(
+          '(max-width: 640px) 270px, 290px',
+        )
+        expect(parsed.querySelector('link[as="image"]')).toBeNull()
         expect(
           parsed.querySelector('.builder-link')?.getAttribute('href'),
         ).toBe(base)

@@ -233,8 +233,13 @@ h3 {
   );
   border-block: 1px solid var(--border);
 }
+.sample-stage picture,
+.template-image-link picture {
+  display: contents;
+}
 .sample-stage img {
   display: block;
+  aspect-ratio: 900 / 1273;
   width: auto;
   height: 410px;
   max-width: 100%;

@@ -1,10 +1,13 @@
 # Mobile performance baseline
 
-Measured December 1, 2026. This is a local laboratory baseline, not field Core
+Measured December 1, 2026. The original baseline is local laboratory work, not field Core
 Web Vitals or a production-site audit. The original baseline below changed no
 application behavior, tracking, loading strategy, fonts, thumbnails, or deployment
 configuration. The separately authorized implementation and twenty-run comparison
 are recorded in [Builder thumbnail follow-up](#builder-thumbnail-follow-up).
+The [December 2 field assessment](#field-core-web-vitals-assessment-december-2-2026)
+records public-report availability separately; it does not turn local timings
+into field measurements.
 
 ## Findings
 
@@ -407,3 +410,105 @@ temporary in-memory profiling harness was removed; no profiling files were added
 
 No deployment, tracking, public preview, storage format, or private-data change
 was made. Production, physical devices, and field Core Web Vitals are unverified.
+
+## Field Core Web Vitals assessment: December 2, 2026
+
+### Agreed scope
+
+Use existing public field reports only, without adding tracking, dependencies,
+or performance code. Assess the builder entry separately from English, French,
+and Arabic public overviews, galleries, and representative Template 003 detail
+pages. Check phone and desktop coverage independently. No private draft,
+document language, editor state, or storage is read by this assessment.
+
+Record unavailable coverage as **insufficient field data**, not a passing or
+failing score. Keep origin-wide evidence distinct from URL-level evidence and
+do not substitute Lighthouse results or the laboratory timings above for field
+LCP, INP, or CLS. Search Console remains unverified: no account access or exported
+report was supplied. This task authorizes assessment and documentation only,
+not deployment, optimization, analytics changes, or a new collection mechanism.
+
+### Reporting rules
+
+- [PageSpeed Insights documentation](https://developers.google.com/speed/docs/insights/v5/about)
+  distinguishes Lighthouse laboratory results from CrUX real-user data. Its
+  field reports cover a previous 28-day collection period and may fall back from
+  a URL to its origin when page samples are insufficient. Origin data does not
+  isolate a language, template, or builder workflow.
+- [CrUX methodology](https://developer.chrome.com/docs/crux/methodology)
+  requires eligible users, pages, origins, and sufficient popularity. Missing
+  coverage alone does not identify its cause or establish an indexing failure.
+- [CrUX History API documentation](https://developer.chrome.com/docs/crux/history-api)
+  describes page/origin records and their collection-period metadata. A request
+  for history is not a guarantee that a record or reporting window exists.
+- [Core Web Vitals guidance](https://web.dev/articles/vitals)
+  sets good-experience targets at the 75th percentile: LCP <= 2.5 seconds,
+  INP <= 200 milliseconds, and CLS <= 0.1, segmented by mobile and desktop.
+  No field pass or regression can be claimed without the corresponding data.
+
+The existing laboratory sections remain historical local measurements. A field
+report, if available later, must retain its exact collection dates; it must not
+be attributed solely to an image change deployed partway through that window.
+
+### Observed evidence and results
+
+First-party reports were observed in the integrated browser on December 2, 2026,
+at approximately 09:03-09:06 UTC. The builder's PageSpeed Insights report
+([phone](https://pagespeed.web.dev/analysis/https-siravuno-com/jxmklpehc0s2gfjrfl9f1u?form_factor=mobile),
+[desktop](https://pagespeed.web.dev/analysis/https-siravuno-com/jxmklpehc0s2gfjrfl9f1u?form_factor=desktop))
+displayed December 2, 2026, 9:03:10 AM and "Discover what your real users are
+experiencing / No Data" on both tabs. Its automatic Lighthouse output was not
+used.
+
+In [CrUX Vis](https://cruxvis.withgoogle.com/), enter `https://siravuno.com/`
+and select URL or origin scope to reproduce the root checks; enter each public
+URL below for its URL-level checks. The public UI invoked
+`chromeuxreport.googleapis.com/v1/records:queryHistoryRecord` with
+`collectionPeriodCount=40`; no extracted keys were reused. Each checked request
+returned HTTP 404 with
+`{"error":{"code":404,"message":"chrome ux report data not found","status":"NOT_FOUND"}}`.
+The UI stated "CrUX data is not available. Do you need to include www in the
+URL?" This API response means a missing field record, not a website HTTP 404.
+
+Base origin for every path below: `https://siravuno.com`. **IFD** means
+**insufficient field data**, not a score. Phone and desktop cells represent
+separately observed `PHONE` and `DESKTOP` URL requests, including eighteen
+explicit public-route/device records. Origin evidence is listed separately.
+
+| Scope  | Page                      | Path or origin         | Phone | Desktop |
+| ------ | ------------------------- | ---------------------- | ----- | ------- |
+| URL    | Builder                   | `/`                    | IFD   | IFD     |
+| URL    | English overview          | `/en/`                 | IFD   | IFD     |
+| URL    | English gallery           | `/en/templates/`       | IFD   | IFD     |
+| URL    | English Template 003      | `/en/templates/003/`   | IFD   | IFD     |
+| URL    | French overview           | `/fr/`                 | IFD   | IFD     |
+| URL    | French gallery            | `/fr/templates/`       | IFD   | IFD     |
+| URL    | French Template 003       | `/fr/templates/003/`   | IFD   | IFD     |
+| URL    | Arabic overview           | `/ar/`                 | IFD   | IFD     |
+| URL    | Arabic gallery            | `/ar/templates/`       | IFD   | IFD     |
+| URL    | Arabic Template 003       | `/ar/templates/003/`   | IFD   | IFD     |
+| Origin | All routes, not a URL row | `https://siravuno.com` | IFD   | IFD     |
+
+Root URL and origin requests also returned the same missing-record response for
+`ALL`. No field LCP, INP, or CLS p75 values or `collectionPeriod` dates were
+returned. The reporting window is unavailable; no date range can be inferred
+from the documented 28-day period or requested history count.
+
+The availability assessment is complete; the field measurement task remains
+**OPEN**. No before/after image benefit, performance or indexing verdict, or
+low-traffic diagnosis is established. Root builder field data cannot separate
+English/French/Arabic, fresh/returning visits, or internal editor/gallery phases;
+public-route language is URL-specific. Search Console remains unverified without
+authenticated access or an owner-supplied export. No instrumentation, tracking,
+dependencies, deployment, or code changes were made; shared Siravuno page drafts
+and storage were untouched.
+
+### Next check
+
+Repeat the same URL/origin and phone/desktop matrix once reports have sufficient
+data, or when the owner supplies a Search Console report. Label Search Console
+findings as grouped evidence, not individual-URL measurements. Record the exact
+returned collection dates, actual URL versus origin scope, device categories,
+metric p75 values, and deployment date if known. Keep the existing no-new-tracking
+scope. Coverage is not guaranteed after a fixed wait, and no arbitrary reminder
+was scheduled.

@@ -2,7 +2,6 @@ import { ArrowRight, FileText } from 'lucide-react'
 import {
   languageNames,
   overviewCopy,
-  previewFilename,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
@@ -10,6 +9,7 @@ import { galleryCopy } from './template-content.ts'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
+import { PublicSampleImage } from './PublicSampleImage.tsx'
 
 export function Overview({
   base,
@@ -96,12 +96,11 @@ export function Overview({
           </section>
           <figure className="template-example">
             <div className="sample-stage">
-              <img
-                src={`${base}public-preview/${previewFilename(language)}`}
-                width="900"
-                height="1273"
+              <PublicSampleImage
+                base={base}
+                language={language}
+                placement="overview"
                 alt={copy.imageAlt}
-                fetchPriority="high"
               />
             </div>
             <figcaption>
