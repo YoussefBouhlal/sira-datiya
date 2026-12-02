@@ -38,6 +38,25 @@ const analyticsScriptURL = analyticsEnabled
   ? `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
   : ''
 
+async function expectPublicSample(image: Locator) {
+  await expect
+    .poll(() =>
+      image.evaluate(
+        (element: HTMLImageElement) =>
+          element.complete && element.naturalWidth > 0,
+      ),
+    )
+    .toBe(true)
+  const dimensions = await image.evaluate((element: HTMLImageElement) => ({
+    ratio: element.naturalHeight / element.naturalWidth,
+    source: element.currentSrc,
+  }))
+  expect(dimensions.ratio).toBeCloseTo(1273 / 900, 1)
+  expect(dimensions.source).toMatch(/-(480|900|1240)\.webp$/)
+  await expect(image).toHaveAttribute('width', '900')
+  await expect(image).toHaveAttribute('height', '1273')
+}
+
 async function expectOverviewStructuredData(
   page: Page,
   base: string,
@@ -493,12 +512,7 @@ for (const language of publicLanguages) {
       `https://siravuno.com${new URL(baseURL!).pathname}${language}/`,
     )
     const image = page.locator('.sample-stage img')
-    expect(
-      await image.evaluate((element: HTMLImageElement) => ({
-        width: element.naturalWidth,
-        height: element.naturalHeight,
-      })),
-    ).toEqual({ width: 900, height: 1273 })
+    await expectPublicSample(image)
     await page.evaluate(() => document.fonts.ready)
     expect(
       await page.evaluate(() => document.fonts.check('16px Amiri', 'العربية')),
@@ -596,14 +610,7 @@ for (const language of publicLanguages) {
         for (const image of await page.locator('main img').all()) {
           await image.scrollIntoViewIfNeeded()
           await expect(image).toBeVisible()
-          await expect
-            .poll(() =>
-              image.evaluate((element: HTMLImageElement) => [
-                element.naturalWidth,
-                element.naturalHeight,
-              ]),
-            )
-            .toEqual([900, 1273])
+          await expectPublicSample(image)
           expect(
             (
               await request.get(
@@ -727,6 +734,139 @@ for (const language of publicLanguages) {
 }
 
 for (const language of publicLanguages) {
+  test(`public ${language} sample images select responsive assets without image layout shifts`, async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const context = await browser.newContext({
+      ...testInfo.project.use,
+      baseURL,
+      javaScriptEnabled: false,
+    })
+    let releaseImages: () => void = () => {}
+    try {
+      const page = await context.newPage()
+      const requested: string[] = []
+      page.on('request', (request) => {
+        if (request.resourceType() === 'image') requested.push(request.url())
+      })
+      for (const path of [
+        '',
+        'templates/',
+        'templates/003/',
+        'templates/005/',
+      ]) {
+        const gate = new Promise<void>((resolve) => {
+          releaseImages = resolve
+        })
+        await context.route('**/public-preview/*.webp', async (route) => {
+          await gate
+          await route.continue()
+        })
+        requested.length = 0
+        await page.goto(`./${language}/${path}`, {
+          waitUntil: 'domcontentloaded',
+        })
+        await page.evaluate(() => document.fonts.ready)
+        const images = page.locator('main img')
+        const before = await images.evaluateAll((elements) =>
+          elements.map((element) => {
+            const rect = element.getBoundingClientRect()
+            return {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+            }
+          }),
+        )
+        releaseImages()
+        for (const image of await images.all()) {
+          const visible = await image.evaluate((element) => {
+            const rect = element.getBoundingClientRect()
+            return rect.top < innerHeight && rect.bottom > 0
+          })
+          if (visible) await expectPublicSample(image)
+        }
+        const after = await images.evaluateAll((elements) =>
+          elements.map((element) => {
+            const rect = element.getBoundingClientRect()
+            return {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+            }
+          }),
+        )
+        expect(after).toEqual(before)
+        expect(requested.length).toBeGreaterThan(0)
+        expect(requested.every((url) => url.endsWith('.webp'))).toBe(true)
+        await expect(images.first()).toHaveAttribute('loading', 'eager')
+        await expect(images.first()).toHaveAttribute('fetchpriority', 'high')
+        if (path === 'templates/') {
+          for (const image of (await images.all()).slice(1))
+            await expect(image).toHaveAttribute('loading', 'lazy')
+        }
+        for (const image of await images.all()) {
+          await image.scrollIntoViewIfNeeded()
+          await expectPublicSample(image)
+          const delivery = await image.evaluate(
+            async (element: HTMLImageElement) => {
+              const response = await fetch(element.currentSrc)
+              const bitmap = await createImageBitmap(await response.blob())
+              const result = {
+                width: bitmap.width,
+                height: bitmap.height,
+                displayed: element.clientWidth,
+                dpr: devicePixelRatio,
+              }
+              bitmap.close()
+              return result
+            },
+          )
+          expect([480, 900, 1240]).toContain(delivery.width)
+          expect(delivery.height).toBe(
+            Math.round((delivery.width * 1273) / 900),
+          )
+          expect(delivery.width).toBeGreaterThanOrEqual(
+            Math.min(1240, Math.floor(delivery.displayed * delivery.dpr)),
+          )
+        }
+        if (path === 'templates/003/' || path === 'templates/005/') {
+          const image = images.first()
+          const number = path.split('/')[1]
+          await image.screenshot({
+            path: testInfo.outputPath(`${number}-responsive.png`),
+          })
+          await image.evaluate((element: HTMLImageElement) => {
+            element.parentElement?.querySelector('source')?.remove()
+            element.removeAttribute('srcset')
+            element.removeAttribute('sizes')
+            element.src = element.src.replace(/-900\.webp$/, '.png')
+          })
+          await expect
+            .poll(() =>
+              image.evaluate(
+                (element: HTMLImageElement) =>
+                  element.complete &&
+                  element.naturalWidth > 0 &&
+                  element.currentSrc.endsWith('.png'),
+              ),
+            )
+            .toBe(true)
+          await image.screenshot({
+            path: testInfo.outputPath(`${number}-original.png`),
+          })
+        }
+        await context.unrouteAll({ behavior: 'wait' })
+      }
+    } finally {
+      releaseImages()
+      await context.close()
+    }
+  })
+
   test(`public ${language} navigation preserves pending edits, appearance and Arabic language through history and reload`, async ({
     page,
   }) => {

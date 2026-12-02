@@ -45,6 +45,11 @@ separately. Regenerate the nine committed fictional template images after releva
 renderer changes with `npm run generate:public-preview`. The generator resolves
 the permanent template numbers through the registry and renders the first A4 page;
 it never reads a private draft or ships the PDF engine to public pages.
+Public pages select 480px, 900px, or 1240px WebP samples for their rendered size
+and pixel density. The original 900px PNGs remain the social-sharing images.
+Run `npm run generate:public-preview -- --responsive-only` to regenerate WebP
+variants without replacing those PNGs. Primary samples load eagerly; secondary
+gallery samples use native viewport-aware lazy loading with reserved dimensions.
 
 Builder galleries separately use committed WebP samples for all thirty templates
 in all three languages, at 640px and 1100px widths. Run

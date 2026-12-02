@@ -149,6 +149,12 @@ and fictional example data. The offline generator verifies that each public numb
 is registered. Images show only the first A4 page, not a promise of a one-page CV.
 It does not inspect storage.
 No PDF engine is shipped with the public page.
+Public sample images share base-aware responsive delivery at 480px, 900px, and
+1240px in WebP format, with layout-specific `sizes` and intrinsic dimensions.
+The existing 900px PNGs are retained for social metadata. The generator's
+`--responsive-only` option leaves those PNGs untouched. Overview/detail samples
+and the first gallery sample are eager; other gallery samples use native lazy
+loading, including immediate eligibility when visible in the desktop grid.
 
 Public rendering and any browser enhancement must not mount `App` or
 `useCvDocument`, initialize document storage, read or write private drafts or saved

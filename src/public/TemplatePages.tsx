@@ -2,10 +2,10 @@ import { ArrowRight, FileText } from 'lucide-react'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
+import { PublicSampleImage } from './PublicSampleImage.tsx'
 import {
   languageNames,
   overviewCopy,
-  previewFilename,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
@@ -108,12 +108,12 @@ export function TemplatePages({
             <>
               <figure className="template-example">
                 <div className="sample-stage template-detail-stage">
-                  <img
-                    src={`${base}public-preview/${previewFilename(language, number)}`}
-                    width="900"
-                    height="1273"
+                  <PublicSampleImage
+                    base={base}
+                    language={language}
+                    number={number}
+                    placement="detail"
                     alt={template.imageAlt}
-                    fetchPriority="high"
                   />
                 </div>
                 <figcaption>
@@ -142,12 +142,12 @@ export function TemplatePages({
                       href={`${base}${language}/templates/${candidate}/`}
                       aria-label={`${copy.detail}: ${item.name}`}
                     >
-                      <img
-                        src={`${base}public-preview/${previewFilename(language, candidate)}`}
-                        width="900"
-                        height="1273"
+                      <PublicSampleImage
+                        base={base}
+                        language={language}
+                        number={candidate}
+                        placement="gallery"
                         alt={item.imageAlt}
-                        loading={candidate === '001' ? undefined : 'lazy'}
                       />
                     </a>
                     <h2>

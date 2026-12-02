@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { TemplatePages } from './TemplatePages'
 import { previewFilename, publicLanguages } from './content'
@@ -100,9 +101,50 @@ describe('public template pages', () => {
             ).toEqual(
               (number ? [number] : publicTemplateNumbers).map(
                 (candidate) =>
-                  `${base}public-preview/${previewFilename(language, candidate)}`,
+                  `${base}public-preview/${previewFilename(language, candidate).slice(0, -4)}-900.webp`,
               ),
             )
+            for (const image of parsed.querySelectorAll('img')) {
+              const filename = image.getAttribute('src')!.split('/').pop()!
+              const stem = filename.slice(0, -9)
+              const source = image.parentElement?.querySelector('source')
+              expect(source?.getAttribute('type')).toBe('image/webp')
+              expect(source?.getAttribute('srcset')).toBe(
+                [480, 900, 1240]
+                  .map(
+                    (width) =>
+                      `${base}public-preview/${stem}-${width}.webp ${width}w`,
+                  )
+                  .join(', '),
+              )
+              expect(source?.getAttribute('sizes')).toBeTruthy()
+              expect(parsed.querySelector('link[as="image"]')).toBeNull()
+              expect(image.getAttribute('width')).toBe('900')
+              expect(image.getAttribute('height')).toBe('1273')
+              expect(image.getAttribute('alt')).toBe(
+                galleryCopy[language].templates[
+                  publicTemplateNumbers.find((candidate) =>
+                    filename.includes(candidate),
+                  )!
+                ].imageAlt,
+              )
+              const secondary = !number && !filename.includes('001')
+              expect(image.getAttribute('loading')).toBe(
+                secondary ? 'lazy' : 'eager',
+              )
+              expect(image.getAttribute('fetchpriority')).toBe(
+                secondary ? null : 'high',
+              )
+              const png = readFileSync(`public/public-preview/${stem}.png`)
+              for (const width of [480, 900, 1240]) {
+                const bytes = readFileSync(
+                  `public/public-preview/${stem}-${width}.webp`,
+                )
+                expect(bytes.toString('ascii', 0, 4)).toBe('RIFF')
+                expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
+                expect(bytes.length).toBeLessThan(png.length)
+              }
+            }
             expect(storage).not.toHaveBeenCalled()
           } finally {
             storage.mockRestore()
