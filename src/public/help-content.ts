@@ -67,8 +67,8 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
         id: 'language',
         heading: 'Can I create an Arabic CV?',
         paragraphs: [
-          'Yes. Choose Arabic in the builder for Arabic document labels and a right-to-left layout, then write your CV content in Arabic. The fictional sample below shows the first A4 page of template 001, not every page or every possible combination of content and settings.',
-          'Reading a public page in English, French, or Arabic does not change your saved CV. Use the builder’s language selector to change document labels and the interface. Your written content is not automatically translated, and there is one current draft, not a separate CV for each language.',
+          'Yes. Choose Arabic in the builder for Arabic default document labels and a right-to-left layout, then write your CV content in Arabic. The fictional sample below shows the first A4 page of template 001, not every page or every possible combination of content and settings.',
+          'Reading a public page in English, French, or Arabic does not change your saved CV. Use the builder’s language selector to change default document labels and the interface. Your written content, custom section headings, and custom contact labels remain as written. There is one current draft, not a separate CV for each language.',
           'Automated tests cover Arabic and mixed Arabic/Latin PDF text extraction for fictional fixtures across templates 001–030. This does not guarantee every font combination, reading order, PDF reader, or recruitment system. Arabic text extraction may add spaces. Review every exported page; universal ATS compatibility and tagged-PDF accessibility are not guaranteed.',
         ],
       },
@@ -141,8 +141,8 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
         id: 'language',
         heading: 'Puis-je créer un CV en arabe ?',
         paragraphs: [
-          'Oui. Choisissez l’arabe dans le créateur pour obtenir les libellés en arabe et une mise en page de droite à gauche, puis rédigez votre CV en arabe. L’exemple fictif ci-dessous montre la première page A4 du modèle 001, pas toutes les pages ni toutes les combinaisons de contenu et de réglages.',
-          'Lire une page publique en anglais, français ou arabe ne modifie pas le CV enregistré. Le sélecteur de langue du créateur change les libellés du document et l’interface. Vos textes ne sont pas traduits automatiquement. Il existe un seul brouillon courant, pas un CV distinct par langue.',
+          'Oui. Choisissez l’arabe dans le créateur pour obtenir les libellés par défaut en arabe et une mise en page de droite à gauche, puis rédigez votre CV en arabe. L’exemple fictif ci-dessous montre la première page A4 du modèle 001, pas toutes les pages ni toutes les combinaisons de contenu et de réglages.',
+          'Lire une page publique en anglais, français ou arabe ne modifie pas le CV enregistré. Le sélecteur de langue du créateur change les libellés par défaut du document et l’interface. Vos textes, titres de section personnalisés et libellés de coordonnées personnalisés restent tels que vous les avez rédigés. Il existe un seul brouillon courant, pas un CV distinct par langue.',
           'Des tests automatisés couvrent l’extraction du texte PDF en arabe et mêlant arabe et caractères latins pour des exemples fictifs sur les modèles 001 à 030. Ils ne garantissent pas toutes les combinaisons de polices, tous les ordres de lecture, lecteurs PDF ou systèmes de recrutement. L’extraction du texte arabe peut ajouter des espaces. Vérifiez chaque page exportée ; la compatibilité universelle avec les ATS et l’accessibilité d’un PDF balisé ne sont pas garanties.',
         ],
       },
@@ -213,8 +213,8 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
         id: 'language',
         heading: 'هل يمكنني إنشاء سيرة ذاتية بالعربية؟',
         paragraphs: [
-          'نعم. اختر العربية في المنشئ للحصول على عناوين عربية وتخطيط من اليمين إلى اليسار، ثم اكتب محتوى سيرتك بالعربية. يعرض المثال الخيالي أدناه الصفحة الأولى بحجم A4 من القالب 001، وليس كل الصفحات أو جميع تركيبات المحتوى والإعدادات.',
-          'لا تغيّر قراءة صفحة عامة بالإنجليزية أو الفرنسية أو العربية سيرتك المحفوظة. استخدم محدد اللغة في المنشئ لتغيير عناوين المستند والواجهة. لا تُترجم نصوصك المكتوبة تلقائيًا، وهناك مسودة حالية واحدة وليست سيرة منفصلة لكل لغة.',
+          'نعم. اختر العربية في المنشئ للحصول على تسميات المستند الافتراضية بالعربية وتخطيط من اليمين إلى اليسار، ثم اكتب محتوى سيرتك بالعربية. يعرض المثال الخيالي أدناه الصفحة الأولى بحجم A4 من القالب 001، وليس كل الصفحات أو جميع تركيبات المحتوى والإعدادات.',
+          'لا تغيّر قراءة صفحة عامة بالإنجليزية أو الفرنسية أو العربية سيرتك المحفوظة. استخدم محدد اللغة في المنشئ لتغيير تسميات المستند الافتراضية والواجهة. يبقى محتواك وعناوين الأقسام المخصصة وتسميات بيانات الاتصال المخصصة كما كتبتها. هناك مسودة حالية واحدة وليست سيرة منفصلة لكل لغة.',
           'تغطي الاختبارات الآلية استخراج نصوص PDF العربية والمختلطة بالعربية والحروف اللاتينية لبيانات خيالية عبر القوالب من 001 إلى 030. لا يضمن ذلك كل تركيبات الخطوط أو ترتيب القراءة أو قارئات PDF أو أنظمة التوظيف. قد يضيف استخراج النص العربي مسافات. راجع كل صفحة مصدّرة؛ لا نضمن توافقًا شاملًا مع أنظمة ATS أو إتاحة ملف PDF موسوم لذوي الإعاقة.',
         ],
       },
