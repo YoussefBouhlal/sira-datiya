@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { TemplatePages } from './TemplatePages'
-import { previewFilename, publicLanguages } from './content'
+import { overviewCopy, previewFilename, publicLanguages } from './content'
 import { galleryCopy, publicTemplateNumbers } from './template-content'
 
 describe('public template pages', () => {
@@ -94,6 +94,23 @@ describe('public template pages', () => {
                 ? galleryCopy[language].applyNote
                 : galleryCopy[language].entryNote,
             )
+            expect(
+              Array.from(parsed.querySelectorAll('.export-section p')).map(
+                (paragraph) => paragraph.textContent,
+              ),
+            ).toContain(overviewCopy[language].exportNote)
+            if (number) {
+              expect(
+                Array.from(
+                  parsed.querySelectorAll('.template-guidance h2'),
+                ).map((heading) => heading.textContent),
+              ).toContain(galleryCopy[language].limitationHeading)
+              expect(
+                Array.from(parsed.querySelectorAll('.template-guidance p')).map(
+                  (paragraph) => paragraph.textContent,
+                ),
+              ).toContain(galleryCopy[language].templates[number].limitation)
+            }
             expect(
               Array.from(parsed.querySelectorAll('img')).map((image) =>
                 image.getAttribute('src'),
