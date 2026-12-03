@@ -1,4 +1,4 @@
-import type { PublicLanguage } from './content.ts'
+import { productContactCopy, type PublicLanguage } from './content.ts'
 
 export const privacyCopy = {
   en: {
@@ -42,10 +42,18 @@ export const privacyCopy = {
         ],
       },
       {
+        id: 'contact',
+        heading: productContactCopy.en.heading,
+        paragraphs: [
+          productContactCopy.en.purpose,
+          productContactCopy.en.warning,
+        ],
+      },
+      {
         id: 'scope',
         heading: 'Scope of this disclosure',
         paragraphs: [
-          'Technical disclosure updated November 28, 2026. It describes the application implementation, not a verification of live hosting logs, Google property settings, or retention periods. Operator identity, a privacy contact, and provider-specific retention details still need to be supplied by the site owner. This page does not establish legal compliance.',
+          'Technical disclosure updated December 3, 2026. It describes the application implementation, not a verification of live hosting logs, Google property settings, or retention periods. Provider-specific retention details still need to be supplied by the site owner. This page does not establish legal compliance.',
         ],
       },
     ],
@@ -91,10 +99,18 @@ export const privacyCopy = {
         ],
       },
       {
+        id: 'contact',
+        heading: productContactCopy.fr.heading,
+        paragraphs: [
+          productContactCopy.fr.purpose,
+          productContactCopy.fr.warning,
+        ],
+      },
+      {
         id: 'scope',
         heading: 'Portée de cette information',
         paragraphs: [
-          'Information technique mise à jour le 28 novembre 2026. Elle décrit le code de l’application, sans vérifier les journaux de l’hébergeur, les réglages Google ou les durées de conservation. Le propriétaire doit encore fournir l’identité de l’exploitant, un contact et les durées de conservation des prestataires. Cette page ne démontre pas une conformité juridique.',
+          'Information technique mise à jour le 3 décembre 2026. Elle décrit le code de l’application, sans vérifier les journaux de l’hébergeur, les réglages Google ou les durées de conservation. Le propriétaire doit encore fournir les durées de conservation des prestataires. Cette page ne démontre pas une conformité juridique.',
         ],
       },
     ],
@@ -140,10 +156,18 @@ export const privacyCopy = {
         ],
       },
       {
+        id: 'contact',
+        heading: productContactCopy.ar.heading,
+        paragraphs: [
+          productContactCopy.ar.purpose,
+          productContactCopy.ar.warning,
+        ],
+      },
+      {
         id: 'scope',
         heading: 'نطاق هذا الإفصاح',
         paragraphs: [
-          'آخر تحديث للإفصاح التقني: 28 نوفمبر 2026. يصف تنفيذ التطبيق ولا يتحقق من سجلات الاستضافة الفعلية أو إعدادات Google أو مدد الاحتفاظ. ما زال على مالك الموقع توفير هوية المشغّل ووسيلة اتصال للخصوصية ومدد احتفاظ مزودي الخدمة. لا تثبت هذه الصفحة الامتثال القانوني.',
+          'آخر تحديث للإفصاح التقني: 3 ديسمبر 2026. يصف تنفيذ التطبيق ولا يتحقق من سجلات الاستضافة الفعلية أو إعدادات Google أو مدد الاحتفاظ. ما زال على مالك الموقع توفير مدد احتفاظ مزودي الخدمة. لا تثبت هذه الصفحة الامتثال القانوني.',
         ],
       },
     ],

@@ -6,7 +6,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { Overview } from './Overview'
 import { Help } from './Help'
 import { TemplatePages } from './TemplatePages'
-import { overviewCopy, previewFilename, publicLanguages } from './content'
+import {
+  overviewCopy,
+  previewFilename,
+  productContactCopy,
+  publicLanguages,
+} from './content'
 import { helpCopy } from './help-content'
 import { privacyCopy } from './privacy-content'
 import {
@@ -135,6 +140,19 @@ describe('public overview', () => {
         expect(parsed.querySelector('.storage-copy')?.textContent).toContain(
           'Google Analytics',
         )
+        const contact = parsed.getElementById('contact-heading')?.parentElement
+        expect(contact?.querySelector('bdi')?.textContent).toBe(
+          'youssef bouhlal',
+        )
+        expect(contact?.querySelector('bdi')?.getAttribute('dir')).toBe('ltr')
+        const email = contact?.querySelector('a')
+        expect(email?.getAttribute('href')).toBe('mailto:contact@siravuno.com')
+        expect(email?.textContent).toBe('contact@siravuno.com')
+        expect(email?.getAttribute('dir')).toBe('ltr')
+        for (const text of Object.values(productContactCopy[language]))
+          expect(contact?.textContent).toContain(text)
+        expect(parsed.querySelector('form')).toBeNull()
+        expect(parsed.querySelector('#updates')).toBeNull()
         for (const [path, heading] of [
           ['help', helpCopy[language].heading],
           ['privacy', privacyCopy[language].heading],

@@ -42,9 +42,13 @@ independent of private storage. Privacy pages at `/<language>/privacy/` describe
 local data, backups, deletion, immediate builder analytics without opt-in, and
 third-party collection limits. The workspace and CV storage dialog link to the
 document-language privacy page with the same pending-save guard. Public pages
-remain analytics-free. Operator/contact details, provider retention settings,
-and deployed behavior still need owner verification; the technical disclosure
-is not a legal-compliance claim. Candidate-template entry remains unimplemented.
+remain analytics-free. The localized overviews and privacy pages identify
+youssef bouhlal as maintainer and operator and link to contact@siravuno.com for
+feedback, bug reports, and privacy questions. Do not send CVs, backups, or
+sensitive personal information; no response time is promised. Provider retention
+settings and deployed behavior still need verification; the technical disclosure
+is not a legal-compliance claim. Public product-update history remains pending
+confirmed release dates. Candidate-template entry remains unimplemented.
 
 The build generates twenty-one public pages, self-canonicals, reciprocal language
 alternatives, and their sitemap entries. Vite's multi-page mode

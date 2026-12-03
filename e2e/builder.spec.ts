@@ -19,6 +19,7 @@ import {
   languageNames,
   overviewCopy,
   previewFilename,
+  productContactCopy,
   publicLanguages,
   type PublicLanguage,
 } from '../src/public/content'
@@ -381,6 +382,18 @@ for (const language of publicLanguages) {
       await expect(page.locator('.storage-copy')).toContainText(
         'Google Analytics',
       )
+      const contact = page.getByRole('region', {
+        name: productContactCopy[language].heading,
+        exact: true,
+      })
+      await expect(contact.locator('bdi')).toHaveText('youssef bouhlal')
+      const email = contact.getByRole('link', {
+        name: 'contact@siravuno.com',
+        exact: true,
+      })
+      await expect(email).toHaveAttribute('href', 'mailto:contact@siravuno.com')
+      await expect(email).toHaveAttribute('dir', 'ltr')
+      await expect(contact).toContainText(productContactCopy[language].warning)
       await expect(
         page.getByRole('link', { name: copy.builder }).first(),
       ).toHaveAttribute('href', new URL(baseURL!).pathname)
@@ -685,6 +698,20 @@ for (const language of publicLanguages) {
             await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
           } else {
             await expect(page.locator('.help-sample')).toHaveCount(0)
+            const contact = page.getByRole('region', {
+              name: productContactCopy[language].heading,
+              exact: true,
+            })
+            await expect(contact.locator('bdi')).toHaveText('youssef bouhlal')
+            await expect(
+              contact.getByRole('link', {
+                name: 'contact@siravuno.com',
+                exact: true,
+              }),
+            ).toHaveAttribute('href', 'mailto:contact@siravuno.com')
+            await expect(contact).toContainText(
+              productContactCopy[language].warning,
+            )
           }
         } else {
           await expect(page.locator('main')).toContainText(

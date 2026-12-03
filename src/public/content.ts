@@ -2,6 +2,36 @@ export const publicLanguages = ['en', 'fr', 'ar'] as const
 export type PublicLanguage = (typeof publicLanguages)[number]
 export const languageNames = { en: 'English', fr: 'Français', ar: 'العربية' }
 
+export const productMaintainer = 'youssef bouhlal'
+export const productContactEmail = 'contact@siravuno.com'
+export const productContactCopy = {
+  en: {
+    heading: 'Maintainer and contact',
+    maintainedBy: 'Siravuno is maintained and operated by',
+    purpose: 'For feedback, bug reports, or privacy questions, contact:',
+    warning:
+      'Do not send CVs, backup files, or sensitive personal information.',
+  },
+  fr: {
+    heading: 'Responsable et contact',
+    maintainedBy: 'Siravuno est maintenu et exploité par',
+    purpose:
+      'Pour vos retours, signalements de bugs ou questions de confidentialité, contactez :',
+    warning:
+      'N’envoyez pas de CV, de fichiers de sauvegarde ni d’informations personnelles sensibles.',
+  },
+  ar: {
+    heading: 'المسؤول والتواصل',
+    maintainedBy: 'يتولى صيانة Siravuno وتشغيله',
+    purpose: 'للملاحظات أو الإبلاغ عن أخطاء أو أسئلة الخصوصية، تواصل عبر:',
+    warning:
+      'لا ترسل سيرًا ذاتية أو ملفات نسخ احتياطية أو معلومات شخصية حساسة.',
+  },
+} satisfies Record<
+  PublicLanguage,
+  { heading: string; maintainedBy: string; purpose: string; warning: string }
+>
+
 type OverviewCopy = {
   title: string
   description: string
