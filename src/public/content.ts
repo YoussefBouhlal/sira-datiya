@@ -36,7 +36,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     builder: 'Open CV builder',
     navigation: 'Overview language',
     languages: 'ENGLISH / FRENCH / ARABIC',
-    lead: 'Your experience, your words, your next chapter. Create a CV, choose its presentation, and download a PDF. No account required.',
+    lead: 'Create a CV, choose its presentation, and download a PDF. No account required.',
     languageNote:
       'English, French and Arabic, including right-to-left Arabic layouts. Changing language translates default labels, not your written content.',
     pricingNote:
@@ -82,7 +82,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     builder: 'Créer mon CV',
     navigation: 'Langue de la présentation',
     languages: 'ANGLAIS / FRANÇAIS / ARABE',
-    lead: 'Votre expérience, vos mots, votre prochaine étape. Créez un CV, choisissez sa présentation et téléchargez un PDF. Aucun compte nécessaire.',
+    lead: 'Créez un CV, choisissez sa présentation et téléchargez un PDF. Aucun compte nécessaire.',
     languageNote:
       'Anglais, français et arabe, avec des mises en page arabes de droite à gauche. Changer de langue traduit les libellés par défaut, pas le contenu que vous avez rédigé.',
     pricingNote:
@@ -131,7 +131,7 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     builder: 'افتح محرر السيرة الذاتية',
     navigation: 'لغة صفحة التعريف',
     languages: 'الإنجليزية / الفرنسية / العربية',
-    lead: 'خبرتك وكلماتك وخطوتك القادمة. أنشئ سيرة ذاتية واختر طريقة عرضها ونزّل ملف PDF. لا تحتاج إلى حساب.',
+    lead: 'أنشئ سيرة ذاتية واختر طريقة عرضها ونزّل ملف PDF. لا تحتاج إلى حساب.',
     languageNote:
       'الإنجليزية والفرنسية والعربية، مع تخطيطات عربية من اليمين إلى اليسار. يترجم تغيير اللغة التسميات الافتراضية، وليس المحتوى الذي كتبته.',
     pricingNote:

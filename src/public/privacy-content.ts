@@ -30,7 +30,7 @@ export const privacyCopy = {
         paragraphs: [
           'The production builder loads Google Analytics immediately when a valid measurement ID is configured. There is no opt-in prompt. Google can use cookies or similar identifiers and receives technical request, session, and engagement information. This is not anonymous or zero-data collection.',
           'The application supplies the site origin and page path without query strings or fragments, a fixed Siravuno page title, and an empty referrer. It disables Google Signals and advertising personalization signals. It does not deliberately send CV fields, portraits, backups, user IDs, or custom editor events to analytics.',
-          'Google’s tag is third-party code running in the builder page. These application settings are not a guarantee that third-party code cannot inspect the page. Collection also depends on the Google property configuration; the maintainer must keep enhanced measurement and additional tags disabled. Public overview, template, help, and privacy pages contain no analytics or client scripts and do not read your draft.',
+          'Google’s tag is third-party code running in the builder page. These application settings are not a guarantee that third-party code cannot inspect the page. Collection also depends on the Google property configuration; the maintainer must keep enhanced measurement and additional tags disabled. Public overview, template, help, and privacy pages contain no analytics or executable client scripts and do not read your draft.',
         ],
       },
       {
@@ -79,7 +79,7 @@ export const privacyCopy = {
         paragraphs: [
           'Le créateur en production charge immédiatement Google Analytics lorsqu’un identifiant de mesure valide est configuré. Aucun consentement préalable n’est demandé dans l’application. Google peut utiliser des cookies ou identifiants similaires et reçoit des informations techniques, de session et d’engagement. Il ne s’agit pas d’une collecte anonyme ou inexistante.',
           'L’application fournit l’origine et le chemin de la page sans paramètres ni fragment, un titre fixe Siravuno et un référent vide. Elle désactive les signaux Google et les signaux de personnalisation publicitaire. Elle n’envoie pas volontairement les champs du CV, portraits, sauvegardes, identifiants utilisateur ou événements personnalisés de l’éditeur.',
-          'La balise Google est un code tiers exécuté dans la page du créateur. Ces réglages ne garantissent pas qu’un code tiers ne puisse pas examiner la page. La collecte dépend aussi de la propriété Google : le responsable doit désactiver les mesures améliorées et les balises supplémentaires. Les pages publiques de présentation, modèles, aide et confidentialité ne contiennent ni scripts clients ni analyse d’audience et ne lisent pas votre brouillon.',
+          'La balise Google est un code tiers exécuté dans la page du créateur. Ces réglages ne garantissent pas qu’un code tiers ne puisse pas examiner la page. La collecte dépend aussi de la propriété Google : le responsable doit désactiver les mesures améliorées et les balises supplémentaires. Les pages publiques de présentation, modèles, aide et confidentialité ne contiennent ni scripts clients exécutables ni analyse d’audience et ne lisent pas votre brouillon.',
         ],
       },
       {
@@ -128,7 +128,7 @@ export const privacyCopy = {
         paragraphs: [
           'يحمّل منشئ الإنتاج Google Analytics فورًا عند إعداد معرّف قياس صالح، دون طلب موافقة مسبقة داخل التطبيق. قد تستخدم Google ملفات تعريف الارتباط أو معرّفات مشابهة وتتلقى معلومات تقنية ومعلومات الجلسات والتفاعل. هذا ليس جمعًا مجهولًا أو معدومًا للبيانات.',
           'يرسل التطبيق أصل الموقع ومسار الصفحة دون معاملات الاستعلام أو الجزء اللاحق لعلامة التجزئة، وعنوان Siravuno ثابتًا ومرجع إحالة فارغًا. يعطّل إشارات Google وإشارات تخصيص الإعلانات. لا يرسل عمدًا حقول السيرة أو الصور أو النسخ الاحتياطية أو معرّفات المستخدم أو أحداث المحرر المخصصة إلى التحليلات.',
-          'وسم Google شيفرة خارجية تعمل داخل صفحة المنشئ. هذه الإعدادات لا تضمن عدم قدرة شيفرة خارجية على فحص الصفحة. يعتمد الجمع أيضًا على إعدادات خاصية Google؛ يجب على المسؤول تعطيل القياس المحسّن والوسوم الإضافية. صفحات التعريف والقوالب والمساعدة والخصوصية العامة لا تتضمن تحليلات أو نصوصًا برمجية للعميل ولا تقرأ مسودتك.',
+          'وسم Google شيفرة خارجية تعمل داخل صفحة المنشئ. هذه الإعدادات لا تضمن عدم قدرة شيفرة خارجية على فحص الصفحة. يعتمد الجمع أيضًا على إعدادات خاصية Google؛ يجب على المسؤول تعطيل القياس المحسّن والوسوم الإضافية. صفحات التعريف والقوالب والمساعدة والخصوصية العامة لا تتضمن تحليلات أو نصوصًا برمجية تنفيذية للعميل ولا تقرأ مسودتك.',
         ],
       },
       {
