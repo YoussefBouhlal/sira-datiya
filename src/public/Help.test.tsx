@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { Help } from './Help'
-import { publicLanguages } from './content'
+import { productContactCopy, publicLanguages } from './content'
 import { helpCopy } from './help-content'
 import { privacyCopy } from './privacy-content'
 
@@ -122,6 +122,22 @@ describe('public help pages', () => {
                 ).not.toBeNull()
             } else {
               expect(parsed.querySelector('.help-sample')).toBeNull()
+              const contact = parsed.getElementById('contact')?.parentElement
+              expect(contact?.querySelector('bdi')?.textContent).toBe(
+                'youssef bouhlal',
+              )
+              expect(contact?.querySelector('bdi')?.getAttribute('dir')).toBe(
+                'ltr',
+              )
+              const email = contact?.querySelector('a')
+              expect(email?.getAttribute('href')).toBe(
+                'mailto:contact@siravuno.com',
+              )
+              expect(email?.textContent).toBe('contact@siravuno.com')
+              expect(email?.getAttribute('dir')).toBe('ltr')
+              for (const text of Object.values(productContactCopy[language]))
+                expect(contact?.textContent).toContain(text)
+              expect(parsed.querySelector('form')).toBeNull()
             }
             expect(storage).not.toHaveBeenCalled()
           } finally {

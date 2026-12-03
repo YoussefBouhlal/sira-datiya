@@ -2,6 +2,9 @@ import { ArrowRight, FileText } from 'lucide-react'
 import {
   languageNames,
   overviewCopy,
+  productContactCopy,
+  productContactEmail,
+  productMaintainer,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
@@ -104,8 +107,26 @@ export function Help({
             {copy.sections.map((section) => (
               <section key={section.id} aria-labelledby={section.id}>
                 <h2 id={section.id}>{section.heading}</h2>
+                {page === 'privacy' && section.id === 'contact' && (
+                  <p>
+                    {productContactCopy[language].maintainedBy}{' '}
+                    <bdi dir="ltr">{productMaintainer}</bdi>.
+                  </p>
+                )}
                 {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                  <p key={paragraph}>
+                    {paragraph}
+                    {page === 'privacy' &&
+                      section.id === 'contact' &&
+                      paragraph === productContactCopy[language].purpose && (
+                        <>
+                          {' '}
+                          <a href={`mailto:${productContactEmail}`} dir="ltr">
+                            {productContactEmail}
+                          </a>
+                        </>
+                      )}
+                  </p>
                 ))}
                 {page === 'help' && section.id === 'saving' && (
                   <p>

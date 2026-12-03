@@ -2,6 +2,9 @@ import { ArrowRight, FileText } from 'lucide-react'
 import {
   languageNames,
   overviewCopy,
+  productContactCopy,
+  productContactEmail,
+  productMaintainer,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
@@ -19,6 +22,7 @@ export function Overview({
   language?: PublicLanguage
 }) {
   const copy = overviewCopy[language]
+  const contact = productContactCopy[language]
   return (
     <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <head>
@@ -152,6 +156,19 @@ export function Overview({
             <a className="builder-link" href={base}>
               {copy.builder} <ArrowRight size={17} aria-hidden="true" />
             </a>
+          </section>
+          <section className="export-section" aria-labelledby="contact-heading">
+            <h2 id="contact-heading">{contact.heading}</h2>
+            <p>
+              {contact.maintainedBy} <bdi dir="ltr">{productMaintainer}</bdi>.
+            </p>
+            <p>
+              {contact.purpose}{' '}
+              <a href={`mailto:${productContactEmail}`} dir="ltr">
+                {productContactEmail}
+              </a>
+            </p>
+            <p>{contact.warning}</p>
           </section>
         </main>
         <footer className="site-footer">
