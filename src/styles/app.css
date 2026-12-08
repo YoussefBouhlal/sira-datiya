@@ -500,6 +500,43 @@ button {
   max-width: 880px;
   padding-block: 64px;
 }
+.language-introduction {
+  margin-block-end: 28px;
+}
+.language-introduction h1 {
+  margin: 0;
+  font-family: 'Newsreader', serif;
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.language-introduction p {
+  max-width: 60ch;
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.language-gallery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent-dark);
+  text-underline-offset: 4px;
+}
+.language-gallery-link:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.language-entry .section-heading h2 {
+  margin: 9px 0 18px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+  outline: none;
+  overflow-wrap: anywhere;
+}
 .language-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));

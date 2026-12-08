@@ -12,7 +12,7 @@ import { createDocument, createEmptyCv } from '../domain/cv/defaults'
 import { createExampleCv } from '../domain/cv/example'
 import type { CvData } from '../domain/cv/types'
 import { translate } from '../i18n/messages'
-import { STORAGE_KEY } from '../lib/storage/cv-storage'
+import { LANGUAGE_PREFERENCE_KEY, STORAGE_KEY } from '../lib/storage/cv-storage'
 import App from './App'
 
 vi.mock('../features/pdf-export', () => ({
@@ -110,7 +110,11 @@ it('keeps the initial public-entry language screen full-width without editor nav
 
 it('keeps public links in document actions without creating a draft on first visits', () => {
   render(<App />)
-  expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull()
+  expect(
+    within(screen.getByRole('main')).getByRole('link', {
+      name: 'Browse templates',
+    }),
+  ).toBeVisible()
   const menu = screen.getByLabelText('Document actions').closest('details')!
   expect(menu).not.toHaveAttribute('open')
   fireEvent.click(screen.getByLabelText('Document actions'))
@@ -124,6 +128,57 @@ it('keeps public links in document actions without creating a draft on first vis
   ).toHaveAttribute('href', `${import.meta.env.BASE_URL}en/privacy/`)
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
 })
+
+it.each(['en', 'fr', 'ar'] as const)(
+  'introduces the product and links to the %s gallery without choosing a document language',
+  (language) => {
+    const preferredLanguages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue([language])
+    try {
+      render(<App />)
+      expect(
+        screen.getByRole('heading', {
+          level: 1,
+          name: translate(language, 'Siravuno CV Builder'),
+        }),
+      ).toBeVisible()
+      expect(
+        screen.getByText(
+          translate(
+            language,
+            'Create a CV in English, French, or Arabic. Choose a template and download a PDF. No account required.',
+          ),
+        ),
+      ).toBeVisible()
+      expect(
+        screen.getByRole('heading', {
+          level: 2,
+          name: translate(language, 'Choose your language'),
+        }),
+      ).toHaveFocus()
+      const gallery = screen.getByRole('link', {
+        name: translate(language, 'Browse templates'),
+      })
+      expect(gallery).toHaveAttribute(
+        'href',
+        `${import.meta.env.BASE_URL}${language}/templates/`,
+      )
+      gallery.addEventListener('click', (event) => event.preventDefault(), {
+        once: true,
+      })
+      fireEvent.click(gallery)
+      window.dispatchEvent(new Event('pagehide'))
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+      expect(localStorage.getItem(LANGUAGE_PREFERENCE_KEY)).toBeNull()
+      expect(screen.getByRole('button', { name: 'English' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Français' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'العربية' })).toBeVisible()
+    } finally {
+      preferredLanguages.mockRestore()
+    }
+  },
+)
 
 it.each(['About Siravuno', 'Privacy and analytics'])(
   'cancels %s navigation when the saved draft is unreadable',
@@ -262,6 +317,12 @@ it('opens returning content directly in the editor', () => {
   expect(
     screen.getByLabelText('Full name', { exact: true }),
   ).toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'Siravuno CV Builder' }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'Browse templates' }),
+  ).not.toBeInTheDocument()
 })
 
 it('keeps unreadable storage in the editor recovery flow without overwriting it', () => {
