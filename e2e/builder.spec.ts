@@ -1318,6 +1318,94 @@ for (const language of publicLanguages) {
   })
 }
 
+for (const language of publicLanguages) {
+  test(`fresh ${language} entry explains the product and browses templates without saving a language`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.addInitScript((preferredLanguage) => {
+      Object.defineProperty(navigator, 'languages', {
+        get: () => [preferredLanguage],
+      })
+    }, language)
+    await page.goto('./')
+    const introduction = page.locator('.language-introduction')
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: translate(language, 'Siravuno CV Builder'),
+      }),
+    ).toBeVisible()
+    await expect(introduction).toContainText(
+      translate(
+        language,
+        'Create a CV in English, French, or Arabic. Choose a template and download a PDF. No account required.',
+      ),
+    )
+    await expect(
+      page.getByRole('heading', {
+        level: 2,
+        name: translate(language, 'Choose your language'),
+      }),
+    ).toBeFocused()
+    const gallery = page.getByRole('link', {
+      name: translate(language, 'Browse templates'),
+    })
+    await expect(gallery).toHaveAttribute(
+      'href',
+      `${new URL(baseURL!).pathname}${language}/templates/`,
+    )
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width)
+      await expect(introduction).toBeInViewport()
+      await expect(gallery).toBeInViewport()
+      for (const label of ['English', 'Français', 'العربية']) {
+        await expect(
+          page.getByRole('button', { name: label, exact: true }),
+        ).toBeInViewport()
+      }
+      await page.screenshot({
+        path: test.info().outputPath(`language-entry-${language}-${width}.png`),
+        fullPage: true,
+      })
+    }
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    expect(accessibility.violations).toEqual([])
+    await gallery.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(
+      new URL(`${language}/templates/`, baseURL!).href,
+    )
+    expect(
+      await page.evaluate(() => [
+        localStorage.getItem('siravuno.cv.v1'),
+        localStorage.getItem('siravuno.language.v1'),
+      ]),
+    ).toEqual([null, null])
+    await page
+      .getByRole('link', { name: overviewCopy[language].builder })
+      .first()
+      .click()
+    await expect(
+      page.getByRole('heading', {
+        level: 2,
+        name: translate(language, 'Choose your language'),
+      }),
+    ).toBeFocused()
+    expect(
+      await page.evaluate(() => [
+        localStorage.getItem('siravuno.cv.v1'),
+        localStorage.getItem('siravuno.language.v1'),
+      ]),
+    ).toEqual([null, null])
+  })
+}
+
 for (const choice of [
   {
     label: 'English',

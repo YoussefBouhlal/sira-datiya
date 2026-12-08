@@ -263,10 +263,28 @@ export default function App() {
               className="language-entry template-entry"
               aria-labelledby="editor-heading"
             >
+              <div className="language-introduction">
+                <h1>{t('Siravuno CV Builder')}</h1>
+                <p>
+                  {t(
+                    'Create a CV in English, French, or Arabic. Choose a template and download a PDF. No account required.',
+                  )}
+                </p>
+                <a
+                  className="language-gallery-link"
+                  href={`${import.meta.env.BASE_URL}${language}/templates/`}
+                  onClick={(event) => {
+                    if (!saveBeforeNavigation()) event.preventDefault()
+                  }}
+                >
+                  {t('Browse templates')}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
               <div className="section-heading">
-                <h1 id="editor-heading" ref={heading} tabIndex={-1}>
+                <h2 id="editor-heading" ref={heading} tabIndex={-1}>
                   {t('Choose your language')}
-                </h1>
+                </h2>
                 <span className="section-rule" />
               </div>
               <div className="language-choices">

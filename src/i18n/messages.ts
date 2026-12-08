@@ -73,6 +73,15 @@ export const messages = {
     'تباين منخفض بين العناوين وخلفية القسم.',
   ],
   Language: ['Langue', 'اللغة'],
+  'Siravuno CV Builder': [
+    'Siravuno, créateur de CV',
+    'Siravuno لإنشاء السيرة الذاتية',
+  ],
+  'Create a CV in English, French, or Arabic. Choose a template and download a PDF. No account required.':
+    [
+      'Créez un CV en anglais, en français ou en arabe. Choisissez un modèle et téléchargez un PDF. Aucun compte nécessaire.',
+      'أنشئ سيرة ذاتية بالإنجليزية أو الفرنسية أو العربية. اختر قالبًا ونزّل ملف PDF. لا تحتاج إلى حساب.',
+    ],
   'Choose your language': ['Choisissez votre langue', 'اختر لغتك'],
   'Skip to languages': ['Aller aux langues', 'الانتقال إلى اللغات'],
   'Skip to templates': ['Aller aux modèles', 'الانتقال إلى القوالب'],
