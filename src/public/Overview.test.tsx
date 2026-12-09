@@ -10,6 +10,7 @@ import {
   overviewCopy,
   previewFilename,
   productContactCopy,
+  productUpdateCopy,
   publicLanguages,
 } from './content'
 import { helpCopy } from './help-content'
@@ -152,7 +153,21 @@ describe('public overview', () => {
         for (const text of Object.values(productContactCopy[language]))
           expect(contact?.textContent).toContain(text)
         expect(parsed.querySelector('form')).toBeNull()
-        expect(parsed.querySelector('#updates')).toBeNull()
+        const updates = parsed.querySelector('main > #updates')
+        const update = productUpdateCopy[language]
+        expect(updates?.getAttribute('aria-labelledby')).toBe('updates-heading')
+        expect(updates?.querySelector('h2')?.textContent).toBe(update.heading)
+        expect(updates?.querySelectorAll('article')).toHaveLength(1)
+        const entry = updates?.querySelector('article')
+        expect(entry?.getAttribute('aria-labelledby')).toBe('update-title')
+        expect(entry?.querySelector('h3')?.textContent).toBe(update.title)
+        expect(entry?.querySelector('time')?.getAttribute('datetime')).toBe(
+          '2026-11-28',
+        )
+        expect(entry?.querySelector('time')?.textContent).toBe(update.date)
+        expect(entry?.querySelector('p:last-child')?.textContent).toBe(
+          update.body,
+        )
         for (const [path, heading] of [
           ['help', helpCopy[language].heading],
           ['privacy', privacyCopy[language].heading],

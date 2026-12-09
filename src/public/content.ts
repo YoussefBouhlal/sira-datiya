@@ -2,6 +2,31 @@ export const publicLanguages = ['en', 'fr', 'ar'] as const
 export type PublicLanguage = (typeof publicLanguages)[number]
 export const languageNames = { en: 'English', fr: 'Français', ar: 'العربية' }
 
+export const productUpdateDate = '2026-11-28'
+export const productUpdateCopy = {
+  en: {
+    heading: 'Product updates',
+    date: 'November 28, 2026',
+    title: 'Explore Siravuno and its templates',
+    body: 'Browse product information and preview three CV templates in English, French, and Arabic before opening the editor.',
+  },
+  fr: {
+    heading: 'Actualités du produit',
+    date: '28 novembre 2026',
+    title: 'Découvrez Siravuno et ses modèles',
+    body: 'Consultez les informations sur le produit et prévisualisez trois modèles de CV en anglais, en français et en arabe avant d’ouvrir l’éditeur.',
+  },
+  ar: {
+    heading: 'تحديثات المنتج',
+    date: '28 نوفمبر 2026',
+    title: 'استكشف Siravuno وقوالبه',
+    body: 'تصفّح معلومات المنتج وعاين ثلاثة قوالب للسيرة الذاتية بالإنجليزية والفرنسية والعربية قبل فتح المحرر.',
+  },
+} satisfies Record<
+  PublicLanguage,
+  { heading: string; date: string; title: string; body: string }
+>
+
 export const productMaintainer = 'youssef bouhlal'
 export const productContactEmail = 'contact@siravuno.com'
 export const productContactCopy = {
