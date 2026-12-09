@@ -113,6 +113,7 @@ export const messages = {
     'SIRAVUNO / CRÉATEUR DE CV',
     'Siravuno / منشئ السير الذاتية',
   ],
+  'CV Builder': ['Créateur de CV', 'منشئ السير الذاتية'],
   'Choose a template': ['Choisir un modèle', 'اختر قالبًا'],
   'Workspace view': ['Vue de l’espace de travail', 'عرض مساحة العمل'],
   Edit: ['Modifier', 'تحرير'],

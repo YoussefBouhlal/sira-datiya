@@ -72,7 +72,7 @@ export default function App() {
   useEffect(() => {
     window.document.documentElement.lang = language
     window.document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
-    window.document.title = `Siravuno | ${translate(language, 'SIRAVUNO / CV BUILDER')}`
+    window.document.title = `Siravuno | ${translate(language, 'CV Builder')}`
   }, [language])
   const [step, setStep] = useState<EditorStep>('personal')
   const [view, setView] = useState<'edit' | 'preview'>('edit')

@@ -15,6 +15,12 @@ import { translate } from '../i18n/messages'
 import { LANGUAGE_PREFERENCE_KEY, STORAGE_KEY } from '../lib/storage/cv-storage'
 import App from './App'
 
+const builderTitles = {
+  en: 'Siravuno | CV Builder',
+  fr: 'Siravuno | Créateur de CV',
+  ar: 'Siravuno | منشئ السير الذاتية',
+}
+
 vi.mock('../features/pdf-export', () => ({
   default: ({ cv }: { cv: CvData }) => (
     <p>{cv.personal.fullName || 'Empty CV preview'}</p>
@@ -137,6 +143,7 @@ it.each(['en', 'fr', 'ar'] as const)(
       .mockReturnValue([language])
     try {
       render(<App />)
+      expect(window.document.title).toBe(builderTitles[language])
       expect(
         screen.getByRole('heading', {
           level: 1,
@@ -270,7 +277,7 @@ it.each([
   ['English', 'en', 'Choose a template', 'ltr', 'Inspect'],
   ['Français', 'fr', 'Choisir un modèle', 'ltr', 'Examiner'],
   ['العربية', 'ar', 'اختر قالبًا', 'rtl', 'معاينة'],
-])(
+] as const)(
   'opens translated templates after choosing %s',
   (label, language, heading, direction, inspect) => {
     render(<App />)
@@ -278,6 +285,7 @@ it.each([
     expect(screen.getByRole('heading', { name: heading })).toHaveFocus()
     expect(window.document.documentElement).toHaveAttribute('lang', language)
     expect(window.document.documentElement).toHaveAttribute('dir', direction)
+    expect(window.document.title).toBe(builderTitles[language])
     for (const number of ['001', '002', '003', '004', '005', '006', '007']) {
       expect(
         screen.getByRole('button', { name: `${inspect} ${number}` }),
@@ -325,6 +333,32 @@ it('opens returning content directly in the editor', () => {
   ).not.toBeInTheDocument()
 })
 
+it.each(['en', 'fr', 'ar'] as const)(
+  'uses the saved %s document language for the title without exposing CV content',
+  (language) => {
+    const preferredLanguages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['en'])
+    const document = createDocument('classic', language)
+    document.cv.personal.fullName = 'Fictional Private Name'
+    document.cv.summary = 'Private draft summary.'
+    const saved = JSON.stringify({ version: 2, ...document })
+    localStorage.setItem(STORAGE_KEY, saved)
+    try {
+      render(<App />)
+      expect(window.document.title).toBe(builderTitles[language])
+      expect(
+        screen.getByLabelText(translate(language, 'Full name'), {
+          exact: true,
+        }),
+      ).toHaveValue(document.cv.personal.fullName)
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(saved)
+    } finally {
+      preferredLanguages.mockRestore()
+    }
+  },
+)
+
 it('keeps unreadable storage in the editor recovery flow without overwriting it', () => {
   localStorage.setItem(STORAGE_KEY, '{unreadable')
   render(<App />)
@@ -352,11 +386,13 @@ it('switches the whole interface without changing content and keeps language on 
     'ليلى Example',
   )
   expect(window.document.documentElement).toHaveAttribute('lang', 'fr')
+  expect(window.document.title).toBe(builderTitles.fr)
   fireEvent.change(screen.getByLabelText('Langue'), { target: { value: 'ar' } })
   expect(screen.getByLabelText('الاسم الكامل', { exact: true })).toHaveValue(
     'ليلى Example',
   )
   expect(window.document.documentElement).toHaveAttribute('dir', 'rtl')
+  expect(window.document.title).toBe(builderTitles.ar)
   window.dispatchEvent(new Event('pagehide'))
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
   expect(saved.cv).toEqual(document.cv)
