@@ -20,6 +20,7 @@ import {
   overviewCopy,
   previewFilename,
   productContactCopy,
+  productUpdateCopy,
   publicLanguages,
   type PublicLanguage,
 } from '../src/public/content'
@@ -394,6 +395,20 @@ for (const language of publicLanguages) {
       await expect(email).toHaveAttribute('href', 'mailto:contact@siravuno.com')
       await expect(email).toHaveAttribute('dir', 'ltr')
       await expect(contact).toContainText(productContactCopy[language].warning)
+      const update = productUpdateCopy[language]
+      const updates = page.getByRole('region', {
+        name: update.heading,
+        exact: true,
+      })
+      await expect(updates.getByRole('heading', { level: 3 })).toHaveText(
+        update.title,
+      )
+      await expect(updates).toContainText(update.body)
+      await expect(updates.locator('time')).toHaveText(update.date)
+      await expect(updates.locator('time')).toHaveAttribute(
+        'datetime',
+        '2026-11-28',
+      )
       await expect(
         page.getByRole('link', { name: copy.builder }).first(),
       ).toHaveAttribute('href', new URL(baseURL!).pathname)

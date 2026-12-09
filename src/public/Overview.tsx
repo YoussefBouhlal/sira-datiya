@@ -5,6 +5,8 @@ import {
   productContactCopy,
   productContactEmail,
   productMaintainer,
+  productUpdateCopy,
+  productUpdateDate,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
@@ -23,6 +25,7 @@ export function Overview({
 }) {
   const copy = overviewCopy[language]
   const contact = productContactCopy[language]
+  const update = productUpdateCopy[language]
   return (
     <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <head>
@@ -156,6 +159,20 @@ export function Overview({
             <a className="builder-link" href={base}>
               {copy.builder} <ArrowRight size={17} aria-hidden="true" />
             </a>
+          </section>
+          <section
+            id="updates"
+            className="export-section"
+            aria-labelledby="updates-heading"
+          >
+            <h2 id="updates-heading">{update.heading}</h2>
+            <article aria-labelledby="update-title">
+              <p>
+                <time dateTime={productUpdateDate}>{update.date}</time>
+              </p>
+              <h3 id="update-title">{update.title}</h3>
+              <p>{update.body}</p>
+            </article>
           </section>
           <section className="export-section" aria-labelledby="contact-heading">
             <h2 id="contact-heading">{contact.heading}</h2>
