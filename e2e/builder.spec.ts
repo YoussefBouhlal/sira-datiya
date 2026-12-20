@@ -972,7 +972,7 @@ for (const language of publicLanguages) {
           path: testInfo.outputPath(
             `${language}-${path.replaceAll('/', '-')}-${width}.png`,
           ),
-          fullPage: true,
+          fullPage: path !== 'templates/',
         })
       }
       await page
