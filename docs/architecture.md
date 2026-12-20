@@ -70,12 +70,13 @@ Each template and feature exposes one public entry. Internal files use direct re
 
 Agreed November 27, 2026, for step 1 of the
 [SEO and GEO implementation order](seo-geo-todo.md#recommended-implementation-order).
-The `/en/`, `/fr/`, and `/ar/` overviews, translated template galleries, and
+The original `/en/`, `/fr/`, and `/ar/` overviews, translated template galleries, and
 detail pages for templates 001, 003, and 005, and translated help pages are
 implemented, along with translated technical privacy pages; live public-page
 checks passed November 28, 2026. Public template entry is implemented locally;
 its deployment verification remains pending.
-The builder remains client-side at `/`.
+The [Homepage and Builder decision](adr/0001-separate-homepage-and-builder.md)
+supersedes the original choice to keep the Builder at `/`.
 
 ### Rendering and ownership
 
@@ -84,22 +85,31 @@ privacy HTML at build time through a separate rendering entry. Their essential
 content and links must work without JavaScript. Request-time server rendering and
 a framework migration are outside this scope.
 
-Keep the builder client-side at `/` on the existing origin. Preserve
+Keep the Builder client-side at `/builder/` on the existing origin. Preserve
 `siravuno.cv.v1`, `siravuno.language.v1`, the document and backup formats, and the
 existing editor workflow. Do not redirect returning visitors through public pages.
-The translated overviews share a separate build-time React entry in `src/public`.
+The static Homepage (`/`, `/fr/`, `/ar/`) shares a build-time React entry in
+`src/public`. English public pages use unprefixed URLs such as `/templates/`,
+`/help/`, and `/privacy/`. French and Arabic pages retain `/fr/` and `/ar/`.
+Retired `/en/` page URLs return 404 without redirects.
 Its generated HTML and local CSS/fonts contain no client JavaScript or analytics.
 `src/public/content.ts` owns the public language list and translated copy without
 importing editor messages or document state. Each route selects its content,
 metadata, direction, and fictional preview explicitly. Ordinary language links
 connect equivalents without redirects or storage preferences. Self-canonicals,
 reciprocal `hreflang` links, and sitemap URLs use that same language list.
+The public pages and Builder share the sticky SiteHeader markup and styles. The
+shared component does not depend on editor state or other local modules. Its
+public language links work without scripts; the 404 links to each language's
+Homepage because it has no localized equivalent. Download PDF stays in the
+Builder's preview toolbar.
 There is no `x-default`: no separate public language selector or fallback route
 has been designated. The builder is not a public language equivalent.
-`src/public/template-content.ts` owns the selected permanent template numbers,
-public page paths, and translated layout descriptions. Public code does not
-import the template registry or PDF renderers. Gallery routes use
-`/<language>/templates/` and detail routes use `/<language>/templates/<number>/`.
+`src/public/template-content.ts` reads the registry-generated thumbnail manifest
+for the full public catalog and defines the eight showcase templates shared by all
+Homepage languages. Public code does not import the template registry or PDF
+renderers directly. Gallery routes use `/<language>/templates/`; the three
+existing detail routes use `/<language>/templates/<number>/`.
 `src/public/Help.tsx` renders `/<language>/help/` using independent translated
 content in `src/public/help-content.ts`. Help covers storage limits, JSON
 backup/restore, PDF review, document language, and recovery without mounting the
@@ -133,15 +143,15 @@ HTTP checks cover the exact plain-text policy and the complete canonical sitemap
 URL set. Production redirects, host-root availability, firewall behavior, and
 webmaster-tool ownership/submission remain separate deployment checks.
 
-The builder's About Siravuno and Privacy and analytics links call
-`saveBeforeNavigation` synchronously. Privacy links in the workspace and CV storage
-dialog use the current document language without changing it.
+The Builder's brand link and the Privacy and analytics link in the CV storage
+dialog call `saveBeforeNavigation` synchronously. The privacy link uses the
+current document language without changing it.
 Failed or blocked saves cancel navigation and preserve the in-memory draft;
 untouched first visits leave without creating a draft or language preference.
 Generic public links return to the unchanged builder without language or template
 parameters. They never change a saved document's appearance or language. The
-explicit template-detail action described below is the only public action that
-requests an appearance change.
+explicit **Use this template** action in a gallery or detail page is the only
+public action that requests an appearance change.
 
 `npm run generate:public-preview` regenerates the committed English, French, and
 Arabic bitmaps for templates 001, 003, and 005 using their registered real renderers

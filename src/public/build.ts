@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { createElement } from 'react'
+import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Plugin, ViteDevServer } from 'vite'
 import { Overview } from './Overview.tsx'
@@ -7,36 +7,46 @@ import { TemplatePages } from './TemplatePages.tsx'
 import { Help } from './Help.tsx'
 import { NotFound } from './NotFound.tsx'
 import { publicLanguages, type PublicLanguage } from './content.ts'
-import { publicPagePaths, publicTemplateNumbers } from './template-content.ts'
+import {
+  publicPagePaths,
+  publicTemplateNumbers,
+  selectShowcaseNumbers,
+} from './template-content.ts'
+import { publicPagePath } from './paths.ts'
 
 export function publicOverview(base: string): Plugin {
+  const showcase = selectShowcaseNumbers()
   const pages = publicLanguages.flatMap((language: PublicLanguage) => [
     {
-      path: `${language}/`,
-      element: createElement(Overview, { base, language }),
+      path: publicPagePath('', language),
+      element: createElement(Overview, { base, language, showcase }),
     },
     {
-      path: `${language}/templates/`,
+      path: publicPagePath('', language, 'templates/'),
       element: createElement(TemplatePages, { base, language }),
     },
     {
-      path: `${language}/help/`,
+      path: publicPagePath('', language, 'help/'),
       element: createElement(Help, { base, language }),
     },
     {
-      path: `${language}/privacy/`,
+      path: publicPagePath('', language, 'privacy/'),
       element: createElement(Help, { base, language, page: 'privacy' }),
     },
     ...publicTemplateNumbers.map((number) => ({
-      path: `${language}/templates/${number}/`,
+      path: publicPagePath('', language, `templates/${number}/`),
       element: createElement(TemplatePages, { base, language, number }),
     })),
   ])
-  const html = (element: (typeof pages)[number]['element']) =>
+  const html = (element: ReactElement) =>
     `<!doctype html>${renderToStaticMarkup(element)}`
   const notFoundHtml = html(createElement(NotFound, { base }))
+  const overviewCss = ['../styles/site-header.css', './overview.css']
+    .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
+    .join('\n')
   const htmlPaths = new Set([
     '/index.html',
+    '/builder/index.html',
     '/404.html',
     ...pages.map((page) => `/${page.path}index.html`),
   ])
@@ -64,18 +74,22 @@ export function publicOverview(base: string): Plugin {
     ...publicLanguages.map((language) => ({
       fileName: `${language}/overview.css`,
       contentType: 'text/css; charset=utf-8',
-      source: readFileSync(new URL('./overview.css', import.meta.url)),
+      source: overviewCss,
     })),
     ...publicLanguages.flatMap((language) =>
-      [
-        ['dm-sans', 'dm-sans-latin-400-normal.woff2'],
-        ['newsreader', 'newsreader-latin-400-normal.woff2'],
-      ].map(([family, filename]) => ({
-        fileName: `${language}/${family}.woff2`,
+      (
+        [
+          ['dm-sans', 'dm-sans', 400],
+          ['dm-sans-500', 'dm-sans', 500],
+          ['dm-sans-600', 'dm-sans', 600],
+          ['newsreader', 'newsreader', 400],
+        ] as const
+      ).map(([asset, family, weight]) => ({
+        fileName: `${language}/${asset}.woff2`,
         contentType: 'font/woff2',
         source: readFileSync(
           new URL(
-            `../../node_modules/@fontsource/${family}/files/${filename}`,
+            `../../node_modules/@fontsource/${family}/files/${family}-latin-${weight}-normal.woff2`,
             import.meta.url,
           ),
         ),
@@ -89,7 +103,7 @@ export function publicOverview(base: string): Plugin {
     {
       fileName: 'sitemap.xml',
       contentType: 'application/xml; charset=utf-8',
-      source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicLanguages.flatMap((language) => publicPagePaths.map((path) => `<url><loc>https://siravuno.com${base}${language}/${path}</loc></url>`)).join('')}</urlset>`,
+      source: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicLanguages.flatMap((language) => publicPagePaths.map((path) => `<url><loc>https://siravuno.com${publicPagePath(base, language, path)}</loc></url>`)).join('')}</urlset>`,
     },
   ]
   return {
@@ -108,7 +122,8 @@ export function publicOverview(base: string): Plugin {
         const page = pages.find(
           (candidate) =>
             path === `${base}${candidate.path}` ||
-            path === `${base}${candidate.path.slice(0, -1)}`,
+            (candidate.path !== '' &&
+              path === `${base}${candidate.path.slice(0, -1)}`),
         )
         if (!page) return next()
         response.setHeader('Content-Type', 'text/html; charset=utf-8')

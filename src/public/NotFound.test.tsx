@@ -29,6 +29,18 @@ it.each(['/', '/__pages-e2e__/'])(
       expect(
         parsed.querySelector('link[rel="stylesheet"]')?.getAttribute('href'),
       ).toBe(`${base}en/overview.css`)
+      const header = parsed.querySelector('header.app-header')
+      expect(
+        header
+          ?.querySelector('a.button-primary.button-compact')
+          ?.getAttribute('href'),
+      ).toBe(`${base}builder/`)
+      expect(
+        Array.from(header?.querySelectorAll('a[hreflang]') ?? [], (link) =>
+          link.getAttribute('href'),
+        ),
+      ).toEqual([base, `${base}fr/`, `${base}ar/`])
+      expect(header?.querySelector('[aria-current]')).toBeNull()
       for (const language of publicLanguages) {
         const section = parsed.querySelector(`section[lang="${language}"]`)!
         expect(section.getAttribute('dir')).toBe(
@@ -36,10 +48,10 @@ it.each(['/', '/__pages-e2e__/'])(
         )
         expect(
           section.querySelector('.builder-link')?.getAttribute('href'),
-        ).toBe(base)
+        ).toBe(`${base}builder/`)
         expect(
           section.querySelector('.not-found-overview')?.getAttribute('href'),
-        ).toBe(`${base}${language}/`)
+        ).toBe(language === 'en' ? base : `${base}${language}/`)
       }
       expect(storage).not.toHaveBeenCalled()
     } finally {

@@ -2,7 +2,6 @@ import { previewFilename, type PublicLanguage } from './content.ts'
 import type { PublicTemplateNumber } from './template-content.ts'
 
 const sizes = {
-  overview: '(max-width: 640px) 270px, 290px',
   help: '(max-width: 400px) calc(100vw - 76px), 290px',
   detail:
     '(max-width: 640px) 270px, (max-width: 660px) calc(100vw - 40px), 620px',

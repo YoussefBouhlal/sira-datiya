@@ -4,6 +4,7 @@ import {
   type PublicLanguage,
 } from './content.ts'
 import { galleryCopy, type PublicTemplateNumber } from './template-content.ts'
+import { publicPagePath } from './paths.ts'
 
 export function SocialMetadata({
   base,
@@ -32,7 +33,7 @@ export function SocialMetadata({
       <meta property="og:description" content={description} />
       <meta
         property="og:url"
-        content={`https://siravuno.com${base}${language}/${path}`}
+        content={`https://siravuno.com${publicPagePath(base, language, path)}`}
       />
       <meta property="og:image" content={image} />
       <meta property="og:image:type" content="image/png" />

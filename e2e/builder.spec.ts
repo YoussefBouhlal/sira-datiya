@@ -14,13 +14,12 @@ import {
   selectTemplateAppearance,
 } from '../src/domain/cv/defaults'
 import { createExampleCv } from '../src/domain/cv/example'
-import { translate } from '../src/i18n/messages'
+import { translate, type Language } from '../src/i18n/messages'
 import {
   languageNames,
   overviewCopy,
   previewFilename,
   productContactCopy,
-  productUpdateCopy,
   publicLanguages,
   type PublicLanguage,
 } from '../src/public/content'
@@ -29,6 +28,7 @@ import {
   publicPagePaths,
   publicTemplateNumbers,
 } from '../src/public/template-content'
+import { homepagePath } from '../src/public/paths'
 import { helpCopy } from '../src/public/help-content'
 import { privacyCopy } from '../src/public/privacy-content'
 
@@ -40,6 +40,14 @@ const analyticsScriptURL = analyticsEnabled
   ? `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
   : ''
 
+function expectedPublicPath(
+  base: string,
+  language: PublicLanguage,
+  path: string,
+) {
+  return `${base}${language === 'en' ? '' : `${language}/`}${path}`
+}
+
 async function expectPublicSample(image: Locator) {
   await expect
     .poll(() =>
@@ -49,14 +57,21 @@ async function expectPublicSample(image: Locator) {
       ),
     )
     .toBe(true)
-  const dimensions = await image.evaluate((element: HTMLImageElement) => ({
-    ratio: element.naturalHeight / element.naturalWidth,
-    source: element.currentSrc,
-  }))
-  expect(dimensions.ratio).toBeCloseTo(1273 / 900, 1)
-  expect(dimensions.source).toMatch(/-(480|900|1240)\.webp$/)
-  await expect(image).toHaveAttribute('width', '900')
-  await expect(image).toHaveAttribute('height', '1273')
+  const dimensions = await image.evaluate(async (element: HTMLImageElement) => {
+    const source = element.currentSrc
+    const response = await fetch(source)
+    const bitmap = await createImageBitmap(await response.blob())
+    const ratio = bitmap.height / bitmap.width
+    bitmap.close()
+    return { ratio, source }
+  })
+  const thumbnail = dimensions.source.includes('/builder-thumbnails/')
+  expect(dimensions.ratio).toBeCloseTo(thumbnail ? 905 / 640 : 1273 / 900, 2)
+  expect(dimensions.source).toMatch(
+    thumbnail ? /-(640|1100)\.webp$/ : /-(480|900|1240)\.webp$/,
+  )
+  await expect(image).toHaveAttribute('width', thumbnail ? '640' : '900')
+  await expect(image).toHaveAttribute('height', thumbnail ? '905' : '1273')
 }
 
 async function expectOverviewStructuredData(
@@ -77,7 +92,7 @@ async function expectOverviewStructuredData(
     name: 'Siravuno',
     description: overviewCopy[language].description,
     inLanguage: ['en', 'fr', 'ar'],
-    url: `https://siravuno.com${base}`,
+    url: `https://siravuno.com${base}builder/`,
   })
 }
 
@@ -93,7 +108,7 @@ test('analytics is deployment-only and queues a sanitized visit without contacti
   page,
   baseURL,
 }) => {
-  await page.goto('./?email=private@example.com#secret')
+  await page.goto('./builder/?email=private@example.com#secret')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   const script = page.locator('#google-analytics')
   if (!analyticsEnabled) {
@@ -108,7 +123,7 @@ test('analytics is deployment-only and queues a sanitized visit without contacti
     }
     return analyticsWindow.dataLayer?.map((entry) => Array.from(entry))
   })
-  const location = new URL(baseURL!)
+  const location = new URL('builder/', baseURL!)
   expect(commands).toEqual([
     ['js', expect.any(Date)],
     [
@@ -141,12 +156,24 @@ test('public crawler policy allows all crawlers and references the canonical sit
   const document = await sitemap.text()
   const expected = publicLanguages.flatMap((language) =>
     publicPagePaths.map(
-      (path) => `https://siravuno.com${base}${language}/${path}`,
+      (path) =>
+        `https://siravuno.com${expectedPublicPath(base, language, path)}`,
     ),
   )
   expect(
     Array.from(document.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]),
   ).toEqual(expected)
+})
+
+test('an old root template URL serves the Homepage without redirecting', async ({
+  page,
+  baseURL,
+}) => {
+  const url = new URL('?template=003', baseURL!).href
+  expect((await page.goto(url))?.status()).toBe(200)
+  await expect(page).toHaveURL(url)
+  await expect(page.locator('#showcase [data-template-number]')).toHaveCount(8)
+  await expect(page.locator('script[type="module"]')).toHaveCount(0)
 })
 
 test('custom 404 preserves status, storage and accessible recovery without scripts', async ({
@@ -155,9 +182,15 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
   baseURL,
 }, testInfo) => {
   const base = new URL(baseURL!).pathname
-  for (const path of ['missing/', 'ar/templates/999/', 'fr/help/missing/']) {
+  for (const path of [
+    'missing/',
+    ...publicPagePaths.map((path) => `en/${path}`),
+    'ar/templates/999/',
+    'fr/help/missing/',
+  ]) {
     const response = await request.get(new URL(path, baseURL).href, {
       headers: { Accept: 'text/html' },
+      maxRedirects: 0,
     })
     expect(response.status()).toBe(404)
     expect(await response.text()).toContain('404 - Page not found | Siravuno')
@@ -232,10 +265,10 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
       for (const language of publicLanguages) {
         await expect(
           page.locator(`section[lang="${language}"] .builder-link`),
-        ).toHaveAttribute('href', base)
+        ).toHaveAttribute('href', `${base}builder/`)
         await expect(
           page.locator(`section[lang="${language}"] .not-found-overview`),
-        ).toHaveAttribute('href', `${base}${language}/`)
+        ).toHaveAttribute('href', homepagePath(base, language))
       }
       if (javaScriptEnabled) {
         await page.evaluate(() => document.fonts.ready)
@@ -295,7 +328,9 @@ test('public social metadata matches every static page and serves its fictional 
     const page = await context.newPage()
     for (const language of publicLanguages) {
       for (const path of publicPagePaths) {
-        expect((await page.goto(`./${language}/${path}`))?.status()).toBe(200)
+        expect(
+          (await page.goto(expectedPublicPath('./', language, path)))?.status(),
+        ).toBe(200)
         const title = await page.title()
         const description = await page
           .locator('meta[name="description"]')
@@ -358,6 +393,26 @@ test('public social metadata matches every static page and serves its fictional 
 
 for (const language of publicLanguages) {
   const copy = overviewCopy[language]
+  const featuredHeading = {
+    en: 'Featured CV templates',
+    fr: 'Modèles de CV à la une',
+    ar: 'قوالب سيرة ذاتية مختارة',
+  }[language]
+  const contactLink = {
+    en: 'Contact',
+    fr: 'Contact',
+    ar: 'التواصل',
+  }[language]
+  const faqHeading = {
+    en: 'Frequently asked questions',
+    fr: 'Questions fréquentes',
+    ar: 'الأسئلة الشائعة',
+  }[language]
+  const pricingAnswer = {
+    en: 'Creating a CV, using the included templates, and downloading a PDF are currently free. No account is required.',
+    fr: 'La création d’un CV, l’utilisation des modèles proposés et le téléchargement en PDF sont actuellement gratuits. Aucun compte n’est nécessaire.',
+    ar: 'إنشاء سيرة ذاتية واستخدام القوالب المتاحة وتنزيل ملف PDF كلها مجانية حاليًا. لا تحتاج إلى إنشاء حساب.',
+  }[language]
   test(`public ${language} overview is readable without JavaScript and unknown routes remain 404`, async ({
     browser,
     baseURL,
@@ -370,48 +425,91 @@ for (const language of publicLanguages) {
     })
     try {
       const page = await context.newPage()
-      const response = await page.goto(`./${language}/`)
+      const base = new URL(baseURL!).pathname
+      const response = await page.goto(homepagePath(base, language))
       expect(response?.status()).toBe(200)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        copy.heading,
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const hero = page.locator('.home-hero')
+      await expect(hero.locator('.home-lead')).toHaveText(copy.lead)
+      const openFromHero = hero.locator('.home-primary')
+      await expect(hero.getByRole('link')).toHaveCount(1)
+      await expect(openFromHero).toHaveAttribute('href', `${base}builder/`)
+      await expect(openFromHero).toHaveCSS(
+        'background-color',
+        'rgb(37, 62, 49)',
       )
-      await expect(
-        page
-          .locator('.introduction')
-          .getByText(copy.pricingNote, { exact: true }),
-      ).toBeVisible()
-      await expect(page.locator('.storage-copy')).toContainText(
-        'Google Analytics',
-      )
-      const contact = page.getByRole('region', {
-        name: productContactCopy[language].heading,
-        exact: true,
-      })
-      await expect(contact.locator('bdi')).toHaveText('youssef bouhlal')
-      const email = contact.getByRole('link', {
-        name: 'contact@siravuno.com',
+      const email = page.getByRole('contentinfo').getByRole('link', {
+        name: contactLink,
         exact: true,
       })
       await expect(email).toHaveAttribute('href', 'mailto:contact@siravuno.com')
-      await expect(email).toHaveAttribute('dir', 'ltr')
-      await expect(contact).toContainText(productContactCopy[language].warning)
-      const update = productUpdateCopy[language]
-      const updates = page.getByRole('region', {
-        name: update.heading,
-        exact: true,
-      })
-      await expect(updates.getByRole('heading', { level: 3 })).toHaveText(
-        update.title,
-      )
-      await expect(updates).toContainText(update.body)
-      await expect(updates.locator('time')).toHaveText(update.date)
-      await expect(updates.locator('time')).toHaveAttribute(
-        'datetime',
-        '2026-11-28',
-      )
       await expect(
-        page.getByRole('link', { name: copy.builder }).first(),
-      ).toHaveAttribute('href', new URL(baseURL!).pathname)
+        page.getByRole('heading', { name: featuredHeading, level: 2 }),
+      ).toBeVisible()
+      const showcase = page.locator('#showcase [data-template-number]')
+      await expect(showcase).toHaveCount(8)
+      const rowSizes = await showcase.evaluateAll((items) => {
+        const rows = new Map<number, number>()
+        for (const item of items) {
+          const top = item.getBoundingClientRect().top
+          rows.set(top, (rows.get(top) ?? 0) + 1)
+        }
+        return Array.from(rows.values())
+      })
+      expect(rowSizes).toEqual(
+        testInfo.project.name === 'mobile' ? [2, 2, 2, 2] : [4, 4],
+      )
+      await expect(page.locator('#showcase a')).toHaveAttribute(
+        'href',
+        expectedPublicPath(base, language, 'templates/'),
+      )
+      const faq = page.getByRole('region', { name: faqHeading })
+      await expect(faq).toHaveAttribute('aria-labelledby', 'faq-heading')
+      await expect(page.locator('#showcase + section h2')).toHaveText(
+        faqHeading,
+      )
+      await expect(faq.getByRole('link')).toHaveCount(0)
+      const questions = faq.locator('details')
+      await expect(questions).toHaveCount(5)
+      await expect(
+        questions.first().getByText(pricingAnswer, { exact: true }),
+      ).toBeVisible()
+      await expect(faq.locator('details[open]')).toHaveCount(1)
+      const pdfQuestion = questions.nth(1)
+      await expect(pdfQuestion.locator('p')).toBeHidden()
+      await pdfQuestion.locator('summary').press('Enter')
+      await expect(pdfQuestion.locator('p')).toBeVisible()
+      await expect(questions.first().locator('p')).toBeHidden()
+      await expect(pdfQuestion.locator('summary')).toHaveCSS(
+        'outline-style',
+        'solid',
+      )
+      expect(
+        await faq.evaluate(
+          (section) => section.scrollWidth <= section.clientWidth,
+        ),
+      ).toBe(true)
+      await expect(
+        page
+          .getByRole('contentinfo')
+          .locator(
+            `a[href="${expectedPublicPath(base, language, 'privacy/')}"]`,
+          ),
+      ).toBeVisible()
+      const numbers = await showcase.evaluateAll((items) =>
+        items.map((item) => item.getAttribute('data-template-number')),
+      )
+      expect(new Set(numbers).size).toBe(8)
+      const header = page.getByRole('banner')
+      const openBuilder = header.getByRole('link', { name: copy.builder })
+      const languageTrigger = header.locator('summary')
+      const languageOptions = header.getByRole('navigation')
+      await expect(openBuilder).toHaveAttribute('href', `${base}builder/`)
+      await expect(openBuilder).toHaveCSS('background-color', 'rgb(37, 62, 49)')
+      await expect(header).toHaveCSS('position', 'sticky')
+      await expect(languageOptions).toBeHidden()
+      await languageTrigger.press('Enter')
+      await expect(languageOptions).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
@@ -423,13 +521,15 @@ for (const language of publicLanguages) {
         language,
       )
       const source = await response!.text()
-      expect(source).toContain('JSON')
       expect(source).not.toMatch(/siravuno\.cv|gtag|dataLayer/)
-      const image = page.locator('.sample-stage img')
+      const image = page.locator('.home-hero-art')
       await expect(image).toBeVisible()
       for (const path of [
+        'images/home-hero.webp',
         `${language}/overview.css`,
         `${language}/dm-sans.woff2`,
+        `${language}/dm-sans-500.woff2`,
+        `${language}/dm-sans-600.woff2`,
         `${language}/newsreader.woff2`,
         `public-preview/${previewFilename(language)}`,
         'fonts/amiri/Amiri-Regular.ttf',
@@ -448,31 +548,32 @@ for (const language of publicLanguages) {
         publicLanguages.length * publicPagePaths.length,
       )
       for (const alternative of publicLanguages) {
-        const canonical = `https://siravuno.com${new URL(baseURL!).pathname}${alternative}/`
+        const canonical = `https://siravuno.com${homepagePath(base, alternative)}`
         expect(sitemap).toContain(`<loc>${canonical}</loc>`)
         await expect(
           page.locator(`link[rel="alternate"][hreflang="${alternative}"]`),
         ).toHaveAttribute('href', canonical)
         await expect(
-          page.getByRole('navigation').getByRole('link', {
+          languageOptions.getByRole('link', {
             name: languageNames[alternative],
             exact: true,
           }),
-        ).toHaveAttribute(
-          'href',
-          `${new URL(baseURL!).pathname}${alternative}/`,
-        )
+        ).toHaveAttribute('href', homepagePath(base, alternative))
       }
-      await page
-        .getByRole('navigation')
+      await languageOptions
         .getByRole('link', { name: 'Français', exact: true })
         .click()
       await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-      await page
-        .getByRole('navigation')
+      await languageTrigger.press('Enter')
+      await languageOptions
         .getByRole('link', { name: 'العربية', exact: true })
         .click()
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      expect(
+        await showcase.evaluateAll((items) =>
+          items.map((item) => item.getAttribute('data-template-number')),
+        ),
+      ).toEqual(numbers)
       for (const path of [
         'missing-public-route/',
         `${language}/missing-public-route/`,
@@ -523,7 +624,7 @@ for (const language of publicLanguages) {
         remoteRequests.push(request.url())
     })
     await page.clock.install()
-    await page.goto(`./${language}/`)
+    await page.goto(homepagePath(new URL(baseURL!).pathname, language))
     await page.clock.fastForward(1000)
     await page.evaluate(() => {
       window.dispatchEvent(new Event('pagehide'))
@@ -545,19 +646,56 @@ for (const language of publicLanguages) {
     await expect(page).toHaveTitle(copy.title)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://siravuno.com${new URL(baseURL!).pathname}${language}/`,
+      `https://siravuno.com${homepagePath(new URL(baseURL!).pathname, language)}`,
     )
-    const image = page.locator('.sample-stage img')
-    await expectPublicSample(image)
+    const image = page.locator('.home-hero-art')
+    await expect(image).toBeVisible()
+    await expect(image).toHaveJSProperty('naturalWidth', 864)
+    await expect(image).toHaveJSProperty('naturalHeight', 1152)
     await page.evaluate(() => document.fonts.ready)
     expect(
       await page.evaluate(() => document.fonts.check('16px Amiri', 'العربية')),
     ).toBe(true)
-    for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 })
+    for (const [width, height] of [
+      [1440, 900],
+      [2560, 900],
+      [390, 844],
+      [320, 568],
+    ] as const) {
+      await page.setViewportSize({ width, height })
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width)
+      const header = page.getByRole('banner')
+      await expect(header.locator('summary')).toBeInViewport({ ratio: 1 })
+      await expect(
+        header.getByRole('link', { name: copy.builder }),
+      ).toBeInViewport({ ratio: 1 })
+      const heroAction = page.locator('.home-hero .home-primary')
+      await expect(heroAction).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('#showcase-heading')).toBeInViewport()
+      const imageBounds = (await image.boundingBox())!
+      if (width <= 640) {
+        const heading = page.getByRole('heading', { level: 1 })
+        const headingBounds = (await heading.boundingBox())!
+        expect(imageBounds.y + imageBounds.height).toBeLessThan(headingBounds.y)
+        expect(imageBounds.x).toBe(0)
+        expect(imageBounds.width).toBe(width)
+      } else {
+        if (width > 1440) {
+          const frameBounds = (await page
+            .locator('.home-hero .home-frame')
+            .boundingBox())!
+          const imageCenter = imageBounds.x + imageBounds.width / 2
+          expect(imageCenter).toBeGreaterThan(frameBounds.x)
+          expect(imageCenter).toBeLessThan(frameBounds.x + frameBounds.width)
+        } else {
+          expect(
+            imageBounds.x + (language === 'ar' ? 0 : imageBounds.width),
+          ).toBe(language === 'ar' ? 0 : width)
+        }
+        await expect(page.locator('#showcase img').first()).toBeInViewport()
+      }
       await page.screenshot({
         path: testInfo.outputPath(`public-${language}-${width}.png`),
         fullPage: true,
@@ -601,12 +739,18 @@ for (const language of publicLanguages) {
         await request.get(new URL('sitemap.xml', baseURL).href)
       ).text()
       for (const path of publicPagePaths.filter(Boolean)) {
-        const response = await page.goto(`./${language}/${path}`)
+        const response = await page.goto(
+          expectedPublicPath('./', language, path),
+        )
         expect(response?.status()).toBe(200)
-        const canonical = `https://siravuno.com${base}${language}/${path}`
+        const canonical = `https://siravuno.com${expectedPublicPath(base, language, path)}`
         expect(sitemap).toContain(`<loc>${canonical}</loc>`)
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           'href',
+          canonical,
+        )
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+          'content',
           canonical,
         )
         await expect(page.locator('script')).toHaveCount(0)
@@ -616,18 +760,19 @@ for (const language of publicLanguages) {
           language === 'ar' ? 'rtl' : 'ltr',
         )
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        await expect(page.locator('.builder-link').first()).toHaveAttribute(
-          'href',
-          base,
-        )
+        const header = page.getByRole('banner')
+        await expect(
+          header.getByRole('link', { name: overviewCopy[language].builder }),
+        ).toHaveAttribute('href', `${base}builder/`)
         for (const alternative of publicLanguages) {
           await expect(
             page.locator(`link[rel="alternate"][hreflang="${alternative}"]`),
           ).toHaveAttribute(
             'href',
-            `https://siravuno.com${base}${alternative}/${path}`,
+            `https://siravuno.com${expectedPublicPath(base, alternative, path)}`,
           )
-          await page
+          await header.locator('summary').press('Enter')
+          await header
             .getByRole('navigation')
             .getByRole('link', {
               name: languageNames[alternative],
@@ -635,18 +780,35 @@ for (const language of publicLanguages) {
             })
             .click()
           await expect(page).toHaveURL(
-            new URL(`${alternative}/${path}`, baseURL).href,
+            new URL(expectedPublicPath(base, alternative, path), baseURL).href,
           )
           await expect(page.locator('html')).toHaveAttribute(
             'lang',
             alternative,
           )
         }
-        await page.goto(`./${language}/${path}`)
-        for (const image of await page.locator('main img').all()) {
+        await page.goto(expectedPublicPath('./', language, path))
+        if (path === 'templates/') {
+          const cards = page.locator('main [data-template-number]')
+          await expect(cards).toHaveCount(30)
+          await expect(cards.last().locator('.builder-link')).toHaveAttribute(
+            'href',
+            `${base}builder/?template=030`,
+          )
+          await expect(
+            cards.locator('.catalog-actions a:not(.builder-link)'),
+          ).toHaveCount(3)
+        }
+        for (const image of await page
+          .locator(
+            path === 'templates/'
+              ? '.template-grid article:first-child img'
+              : 'main img',
+          )
+          .all()) {
           await image.scrollIntoViewIfNeeded()
           await expect(image).toBeVisible()
-          await expectPublicSample(image)
+          if (path !== 'templates/') await expectPublicSample(image)
           expect(
             (
               await request.get(
@@ -698,7 +860,10 @@ for (const language of publicLanguages) {
                 name: helpCopy[language].answerLinks.privacy,
                 exact: true,
               }),
-            ).toHaveAttribute('href', `${base}${language}/privacy/`)
+            ).toHaveAttribute(
+              'href',
+              expectedPublicPath(base, language, 'privacy/'),
+            )
             for (const target of ['backup', 'restore', 'pdf'] as const)
               await expect(
                 page.getByRole('link', {
@@ -730,9 +895,7 @@ for (const language of publicLanguages) {
           }
         } else {
           await expect(page.locator('main')).toContainText(
-            path === 'templates/'
-              ? galleryCopy[language].entryNote
-              : galleryCopy[language].applyNote,
+            galleryCopy[language].applyNote,
           )
         }
       }
@@ -745,7 +908,9 @@ for (const language of publicLanguages) {
       ])
         expect(
           (
-            await request.get(new URL(`${language}/${path}`, baseURL).href)
+            await request.get(
+              new URL(expectedPublicPath(base, language, path), baseURL).href,
+            )
           ).status(),
         ).toBe(404)
     } finally {
@@ -781,7 +946,7 @@ for (const language of publicLanguages) {
     })
     await page.clock.install()
     for (const path of publicPagePaths.filter(Boolean)) {
-      await page.goto(`./${language}/${path}`)
+      await page.goto(expectedPublicPath('./', language, path))
       await page.clock.fastForward(1000)
       await page.evaluate(() => {
         window.dispatchEvent(new Event('pagehide'))
@@ -807,7 +972,7 @@ for (const language of publicLanguages) {
           path: testInfo.outputPath(
             `${language}-${path.replaceAll('/', '-')}-${width}.png`,
           ),
-          fullPage: true,
+          fullPage: path !== 'templates/',
         })
       }
       await page
@@ -854,16 +1019,31 @@ for (const language of publicLanguages) {
         const gate = new Promise<void>((resolve) => {
           releaseImages = resolve
         })
-        await context.route('**/public-preview/*.webp', async (route) => {
-          await gate
-          await route.continue()
-        })
+        await context.route(
+          /\/(?:public-preview|builder-thumbnails)\/[^/]+\.webp$/,
+          async (route) => {
+            await gate
+            await route.continue()
+          },
+        )
         requested.length = 0
-        await page.goto(`./${language}/${path}`, {
+        await page.goto(expectedPublicPath('./', language, path), {
           waitUntil: 'domcontentloaded',
         })
-        await page.evaluate(() => document.fonts.ready)
-        const images = page.locator('main img')
+        await expect
+          .poll(() =>
+            page
+              .locator('link[rel="stylesheet"]')
+              .evaluate((element: HTMLLinkElement) => element.sheet !== null),
+          )
+          .toBe(true)
+        await page.evaluate(async () => {
+          document.body.getBoundingClientRect()
+          await document.fonts.ready
+        })
+        const images = page.locator(
+          'main img:is([src*="/public-preview/"], [src*="/builder-thumbnails/"])',
+        )
         const before = await images.evaluateAll((elements) =>
           elements.map((element) => {
             const rect = element.getBoundingClientRect()
@@ -875,6 +1055,7 @@ for (const language of publicLanguages) {
             }
           }),
         )
+        expect(before.length).toBeGreaterThan(0)
         releaseImages()
         for (const image of await images.all()) {
           const visible = await image.evaluate((element) => {
@@ -897,13 +1078,17 @@ for (const language of publicLanguages) {
         expect(after).toEqual(before)
         expect(requested.length).toBeGreaterThan(0)
         expect(requested.every((url) => url.endsWith('.webp'))).toBe(true)
-        await expect(images.first()).toHaveAttribute('loading', 'eager')
-        await expect(images.first()).toHaveAttribute('fetchpriority', 'high')
-        if (path === 'templates/') {
-          for (const image of (await images.all()).slice(1))
-            await expect(image).toHaveAttribute('loading', 'lazy')
-        }
         for (const image of await images.all()) {
+          const thumbnail = (await image.getAttribute('src'))!.includes(
+            '/builder-thumbnails/',
+          )
+          await expect(image).toHaveAttribute(
+            'loading',
+            thumbnail ? 'lazy' : 'eager',
+          )
+          expect(await image.getAttribute('fetchpriority')).toBe(
+            thumbnail ? null : 'high',
+          )
           await image.scrollIntoViewIfNeeded()
           await expectPublicSample(image)
           const delivery = await image.evaluate(
@@ -920,12 +1105,21 @@ for (const language of publicLanguages) {
               return result
             },
           )
-          expect([480, 900, 1240]).toContain(delivery.width)
+          expect(thumbnail ? [640, 1100] : [480, 900, 1240]).toContain(
+            delivery.width,
+          )
           expect(delivery.height).toBe(
-            Math.round((delivery.width * 1273) / 900),
+            thumbnail
+              ? delivery.width === 640
+                ? 905
+                : 1556
+              : Math.round((delivery.width * 1273) / 900),
           )
           expect(delivery.width).toBeGreaterThanOrEqual(
-            Math.min(1240, Math.floor(delivery.displayed * delivery.dpr)),
+            Math.min(
+              thumbnail ? 1100 : 1240,
+              Math.floor(delivery.displayed * delivery.dpr),
+            ),
           )
         }
         if (path === 'templates/003/' || path === 'templates/005/') {
@@ -963,8 +1157,19 @@ for (const language of publicLanguages) {
   })
 
   test(`public ${language} navigation preserves pending edits, appearance and Arabic language through history and reload`, async ({
+    baseURL,
     page,
   }) => {
+    const galleryLink = {
+      en: 'View all templates',
+      fr: 'Voir tous les modèles',
+      ar: 'عرض جميع القوالب',
+    }[language]
+    const supportLinks = {
+      en: { help: 'Help', privacy: 'Privacy' },
+      fr: { help: 'Aide', privacy: 'Confidentialité' },
+      ar: { help: 'المساعدة', privacy: 'الخصوصية' },
+    }[language]
     const document = createDocument('classic', 'ar')
     document.cv.personal.fullName = 'Fictional saved candidate'
     document.appearance.colors = { headings: '#215b45' }
@@ -974,7 +1179,7 @@ for (const language of publicLanguages) {
       },
       { key: storageKey, value: JSON.stringify({ version: 2, ...document }) },
     )
-    await page.goto('./')
+    await page.goto('./builder/')
     const fullName = page.getByLabel(translate('ar', 'Full name'), {
       exact: true,
     })
@@ -982,18 +1187,18 @@ for (const language of publicLanguages) {
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1000))
     await fullName.fill('Latest private edit before autosave')
-    await page.getByLabel(translate('ar', 'Document actions')).click()
     await page
-      .getByRole('link', { name: translate('ar', 'About Siravuno') })
+      .getByRole('link', { name: translate('ar', 'Siravuno home') })
       .click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Siravuno CV Builder',
-    )
-    if (language !== 'en')
-      await page
+    await expect(page).toHaveURL(new URL('./', baseURL).href)
+    if (language !== 'en') {
+      const header = page.getByRole('banner')
+      await header.locator('summary').click()
+      await header
         .getByRole('navigation')
         .getByRole('link', { name: languageNames[language], exact: true })
         .click()
+    }
     await expect(page.locator('html')).toHaveAttribute('lang', language)
     const expected = {
       version: 2,
@@ -1020,16 +1225,14 @@ for (const language of publicLanguages) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     if (language !== 'en') await page.goForward()
     await page
-      .getByRole('link', { name: galleryCopy[language].heading, exact: true })
+      .locator('#showcase')
+      .getByRole('link', { name: galleryLink, exact: true })
       .click()
     for (const number of publicTemplateNumbers) {
       await page
-        .getByRole('heading', {
-          level: 2,
-          name: galleryCopy[language].templates[number].name,
-          exact: true,
-        })
-        .getByRole('link')
+        .locator(
+          `[data-template-number="${number}"] .catalog-actions a:not(.builder-link)`,
+        )
         .click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         galleryCopy[language].templates[number].name,
@@ -1042,14 +1245,15 @@ for (const language of publicLanguages) {
       ).toEqual(expected)
       if (number !== '005') await page.goBack()
     }
-    await page
-      .getByRole('link', { name: helpCopy[language].heading, exact: true })
+    const footer = page.getByRole('contentinfo')
+    await footer
+      .getByRole('link', { name: supportLinks.help, exact: true })
       .click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       helpCopy[language].heading,
     )
-    await page
-      .getByRole('link', { name: privacyCopy[language].heading, exact: true })
+    await footer
+      .getByRole('link', { name: supportLinks.privacy, exact: true })
       .click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       privacyCopy[language].heading,
@@ -1067,9 +1271,14 @@ for (const language of publicLanguages) {
       .click()
     await page.reload()
     await expect(fullName).toHaveValue('Latest private edit before autosave')
+    const cvStorage = page.getByRole('button', {
+      name: translate('ar', 'CV storage'),
+    })
+    if (!(await cvStorage.isVisible())) return
     await fullName.fill('Latest edit before privacy disclosure')
-    await page.getByLabel(translate('ar', 'Document actions')).click()
+    await cvStorage.click()
     await page
+      .getByRole('dialog')
       .getByRole('link', {
         name: translate('ar', 'Privacy and analytics'),
         exact: true,
@@ -1108,7 +1317,7 @@ for (const language of publicLanguages) {
       },
       { key: storageKey, value: JSON.stringify({ version: 2, ...document }) },
     )
-    await page.goto(`./${language}/templates/003/`)
+    await page.goto(expectedPublicPath('./', language, 'templates/003/'))
     await page
       .getByRole('link', {
         name: galleryCopy[language].useTemplate,
@@ -1212,7 +1421,7 @@ for (const failure of ['unreadable', 'quota'] as const) {
       },
       { key: storageKey, value: saved, failure },
     )
-    await page.goto('./en/templates/001/')
+    await page.goto('./templates/001/')
     await page
       .getByRole('link', { name: galleryCopy.en.useTemplate, exact: true })
       .click()
@@ -1243,7 +1452,7 @@ test('public direct template entry rejects invalid numbers without changing a sa
     },
     { key: storageKey, value: JSON.stringify(saved) },
   )
-  await page.goto('./?template=999&keep=1#editor')
+  await page.goto('./builder/?template=999&keep=1#editor')
   await expect(
     page.getByText(
       'Template unavailable. Choose another template in the builder.',
@@ -1289,18 +1498,20 @@ for (const failure of ['unreadable', 'quota'] as const) {
         failure,
       },
     )
-    await page.goto('./')
+    await page.goto('./builder/')
     const before = page.url()
-    await page.getByLabel('Document actions').click()
-    await page.getByRole('link', { name: 'About Siravuno' }).click()
+    await page.getByRole('link', { name: 'Siravuno home' }).click()
     await expect(page).toHaveURL(before)
     await expect(page.getByRole('alert')).toContainText(/backup/i)
-    await page.getByLabel('Document actions').click()
-    await page
-      .getByRole('link', { name: 'Privacy and analytics', exact: true })
-      .click()
-    await expect(page).toHaveURL(before)
-    await expect(page.getByRole('alert')).toContainText(/backup/i)
+    const cvStorage = page.getByRole('button', { name: 'CV storage' })
+    if (await cvStorage.isVisible()) {
+      await cvStorage.click()
+      const dialog = page.getByRole('dialog')
+      await dialog.getByRole('link', { name: 'Privacy and analytics' }).click()
+      await expect(page).toHaveURL(before)
+      await dialog.getByRole('button', { name: 'Close dialog' }).click()
+      await expect(page.getByRole('alert')).toContainText(/backup/i)
+    }
     if (failure === 'unreadable')
       expect(
         await page.evaluate((key) => localStorage.getItem(key), storageKey),
@@ -1315,8 +1526,9 @@ for (const failure of ['unreadable', 'quota'] as const) {
 for (const language of publicLanguages) {
   test(`a fresh public ${language} visitor still chooses a document language in the builder`, async ({
     page,
+    baseURL,
   }) => {
-    await page.goto(`./${language}/templates/005/`)
+    await page.goto(homepagePath(new URL(baseURL!).pathname, language))
     expect(
       await page.evaluate(() => localStorage.getItem('siravuno.language.v1')),
     ).toBeNull()
@@ -1343,7 +1555,7 @@ for (const language of publicLanguages) {
         get: () => [preferredLanguage],
       })
     }, language)
-    await page.goto('./')
+    await page.goto('./builder/')
     const introduction = page.locator('.language-introduction')
     await expect(
       page.getByRole('heading', {
@@ -1368,7 +1580,7 @@ for (const language of publicLanguages) {
     })
     await expect(gallery).toHaveAttribute(
       'href',
-      `${new URL(baseURL!).pathname}${language}/templates/`,
+      expectedPublicPath(new URL(baseURL!).pathname, language, 'templates/'),
     )
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 844 })
@@ -1394,7 +1606,7 @@ for (const language of publicLanguages) {
     await gallery.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(
-      new URL(`${language}/templates/`, baseURL!).href,
+      new URL(expectedPublicPath('./', language, 'templates/'), baseURL!).href,
     )
     expect(
       await page.evaluate(() => [
@@ -1444,7 +1656,7 @@ for (const choice of [
   test(`first visit chooses ${choice.label} before templates and remembers it`, async ({
     page,
   }) => {
-    await page.goto('./')
+    await page.goto('./builder/')
     const entry = page.getByRole('region', { name: 'Choose your language' })
     await expect(
       page.getByRole('heading', { name: 'Choose your language' }),
@@ -1478,9 +1690,7 @@ for (const choice of [
     await expect(
       page.getByRole('heading', { name: choice.heading }),
     ).toBeFocused()
-    await expect(page.locator('.language-control select')).toHaveValue(
-      choice.language,
-    )
+    await expect(builderLanguageTrigger(page)).toContainText(choice.label)
     await expect(page.locator('html')).toHaveAttribute('dir', choice.direction)
     await page.reload()
     await expect(
@@ -1499,12 +1709,13 @@ test('document language detects, switches, restores and resets without translati
       get: () => ['de-DE', 'fr-CA', 'en'],
     })
   })
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.getByRole('button', { name: 'Français', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Choisir un modèle' }),
   ).toBeVisible()
-  await expect(page.getByLabel('Langue')).toHaveValue('fr')
+  const languageTrigger = builderLanguageTrigger(page)
+  await expect(languageTrigger).toContainText('Français')
   await expectThumbnailInk(
     page
       .getByRole('button', { name: 'Examiner 002', exact: true })
@@ -1517,7 +1728,7 @@ test('document language detects, switches, restores and resets without translati
   await page
     .getByLabel('Titre professionnel', { exact: true })
     .fill('Product Designer')
-  await page.getByLabel('Langue').selectOption('ar')
+  await selectBuilderLanguage(page, 'ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.getByLabel('الاسم الكامل', { exact: true })).toHaveValue(
     'ليلى Example',
@@ -1526,20 +1737,42 @@ test('document language detects, switches, restores and resets without translati
     'Product Designer',
   )
   await page.reload()
-  await expect(page.getByLabel('اللغة')).toHaveValue('ar')
+  await expect(languageTrigger).toContainText('العربية')
   await expect(page.getByLabel('الاسم الكامل', { exact: true })).toHaveValue(
     'ليلى Example',
   )
 
   for (const width of [320, 390, 800, 1440]) {
     await page.setViewportSize({ width, height: 900 })
+    const preview = page.getByRole('button', { name: 'معاينة', exact: true })
+    if (width < 700) await preview.click()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width)
-    const language = await page.getByLabel('اللغة').boundingBox()
-    const actions = await page.getByLabel('إجراءات المستند').boundingBox()
-    expect(language!.x).toBeGreaterThanOrEqual(0)
-    expect(actions!.x + actions!.width).toBeLessThanOrEqual(width)
+    for (const control of [
+      languageTrigger,
+      page.getByLabel('إجراءات المستند'),
+    ]) {
+      await expect(control).toBeVisible()
+      const bounds = await control.boundingBox()
+      if (!bounds)
+        throw new Error(`Both controls must be visible at ${width}px`)
+      expect(bounds.x).toBeGreaterThanOrEqual(0)
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
+    }
+    await languageTrigger.press('Enter')
+    const options = page
+      .getByRole('banner')
+      .getByRole('group', { name: 'اللغة' })
+    await expect(options).toBeInViewport({ ratio: 1 })
+    const activeOption = options.getByRole('button', {
+      name: 'العربية',
+      exact: true,
+    })
+    await expect(activeOption).toHaveAttribute('aria-current', 'true')
+    await activeOption.press('Escape')
+    await expect(options).toBeHidden()
+    await expect(languageTrigger).toBeFocused()
   }
 
   await page.getByLabel('إجراءات المستند').click()
@@ -1551,7 +1784,7 @@ test('document language detects, switches, restores and resets without translati
   const backup = JSON.parse(bytes.toString())
   expect(backup.appearance.language).toBe('ar')
   expect(backup.cv.personal.fullName).toBe('ليلى Example')
-  await page.getByLabel('اللغة').selectOption('fr')
+  await selectBuilderLanguage(page, 'fr')
   await page.getByLabel('Fichier de sauvegarde du CV').setInputFiles({
     name: 'arabic-backup.json',
     mimeType: 'application/json',
@@ -1561,7 +1794,7 @@ test('document language detects, switches, restores and resets without translati
     .getByRole('dialog')
     .getByRole('button', { name: 'Restaurer une sauvegarde', exact: true })
     .click()
-  await expect(page.getByLabel('اللغة')).toHaveValue('ar')
+  await expect(languageTrigger).toContainText('العربية')
   await expect(page.getByLabel('الاسم الكامل', { exact: true })).toHaveValue(
     'ليلى Example',
   )
@@ -1572,7 +1805,7 @@ test('document language detects, switches, restores and resets without translati
     .getByRole('button', { name: 'البدء من جديد', exact: true })
     .click()
   await expect(page.getByRole('heading', { name: 'اختر قالبًا' })).toBeVisible()
-  await expect(page.getByLabel('اللغة')).toHaveValue('ar')
+  await expect(languageTrigger).toContainText('العربية')
 })
 
 test('Arabic templates render local fonts and download selectable mixed-script PDFs', async ({
@@ -1603,7 +1836,7 @@ test('Arabic templates render local fonts and download selectable mixed-script P
     ({ key, value }) => localStorage.setItem(key, value),
     { key: storageKey, value: JSON.stringify({ version: 2, ...document }) },
   )
-  await page.goto('./')
+  await page.goto('./builder/')
   const canvas = page.getByRole('img', {
     name: /معاينة السيرة الذاتية، الصفحة/,
   })
@@ -1832,10 +2065,67 @@ async function chooseTemplate(page: Page, name: string) {
   await expect(gallery).toHaveCount(0)
 }
 
-async function preview(page: Page) {
+function builderLanguageTrigger(page: Page) {
+  return page.getByRole('banner').locator('.language-trigger')
+}
+
+async function selectBuilderLanguage(page: Page, language: Language) {
+  const trigger = builderLanguageTrigger(page)
+  await trigger.press('Enter')
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: languageNames[language], exact: true })
+    .click()
+  await expect(trigger).toContainText(languageNames[language])
+}
+
+async function showWorkspacePreview(page: Page, language: Language = 'en') {
+  const switcher = page.getByRole('group', {
+    name: translate(language, 'Workspace view'),
+  })
+  if (await switcher.isVisible())
+    await switcher
+      .getByRole('button', {
+        name: translate(language, 'Preview'),
+        exact: true,
+      })
+      .click()
+}
+
+async function showWorkspaceEdit(page: Page) {
   const switcher = page.getByRole('group', { name: 'Workspace view' })
   if (await switcher.isVisible())
-    await switcher.getByRole('button', { name: 'Preview', exact: true }).click()
+    await switcher.getByRole('button', { name: 'Edit', exact: true }).click()
+}
+
+async function finishBuilderSetup(page: Page) {
+  const english = page.getByRole('button', { name: 'English', exact: true })
+  const template = page.getByRole('button', { name: 'Use this template' })
+  const workspace = page.locator('.editor-pane:visible, .preview-pane:visible')
+  await expect(english.or(template).or(workspace).first()).toBeVisible()
+  if (await english.isVisible()) {
+    await english.click()
+    await expect(template.or(workspace).first()).toBeVisible()
+  }
+  if (await template.isVisible()) await template.click()
+}
+
+async function loadWorkspaceExample(page: Page) {
+  await finishBuilderSetup(page)
+  await showWorkspacePreview(page)
+  await page.locator('.preview-toolbar .example-button').click()
+}
+
+async function openDocumentActions(page: Page) {
+  await showWorkspacePreview(page)
+  await page
+    .locator('.preview-toolbar')
+    .getByLabel('Document actions', { exact: true })
+    .click()
+}
+
+async function preview(page: Page) {
+  await showWorkspacePreview(page)
   await expect(page.getByRole('button', { name: 'Download PDF' })).toBeEnabled({
     timeout: 20_000,
   })
@@ -1883,7 +2173,7 @@ test('builder samples load without PDF assets and remain selectable after image 
     if (/react-pdf|pdf\.worker|PdfCanvas|\/Document-/i.test(request.url()))
       pdfRequests.push(request.url())
   })
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.getByRole('button', { name: 'English', exact: true }).click()
   const choice = page.getByRole('button', { name: 'Inspect 003', exact: true })
   await expectThumbnailInk(choice.locator('img'))
@@ -1911,7 +2201,7 @@ test('empty CVs start with template samples before editing and resume entered co
   isMobile,
 }) => {
   test.setTimeout(90_000)
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.getByRole('button', { name: 'English', exact: true }).click()
   const entry = page.getByRole('region', { name: 'Choose a template' })
   await expect(
@@ -2071,7 +2361,7 @@ test('appearance-only drafts retain styling through opening template selection',
     ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
     { key: storageKey, value: { version: 2, ...document } },
   )
-  await page.goto('./')
+  await page.goto('./builder/')
   await expect(
     page.getByRole('button', { name: 'Inspect 003', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
@@ -2120,8 +2410,8 @@ test('custom contact labels persist, validate, export, restore and reset', async
   page,
 }) => {
   test.setTimeout(120_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example', exact: true }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   await chooseTemplate(page, '018')
   await page.getByRole('button', { name: /About you/ }).click()
@@ -2200,15 +2490,11 @@ test('custom contact labels persist, validate, export, restore and reset', async
     .getByRole('button', { name: 'Edit contact label: Location', exact: true })
     .click()
   await expect(input).toHaveValue(labels.location)
-  await page
-    .getByRole('combobox', { name: 'Language', exact: true })
-    .selectOption('fr')
+  await selectBuilderLanguage(page, 'fr')
   await expect(
     page.getByLabel('Libell\u00e9 : Lieu', { exact: true }),
   ).toHaveValue(labels.location)
-  await page
-    .getByRole('combobox', { name: 'Langue', exact: true })
-    .selectOption('en')
+  await selectBuilderLanguage(page, 'en')
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   await chooseTemplate(page, '002')
   await page.getByRole('button', { name: /About you/ }).click()
@@ -2230,7 +2516,7 @@ test('custom contact labels persist, validate, export, restore and reset', async
   await page.getByLabel('Headings', { exact: true }).fill('#913355')
   await page.getByRole('button', { name: 'Reset colors', exact: true }).click()
   await expect.poll(savedLabels).toEqual(labels)
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const backupPending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -2268,7 +2554,7 @@ test('custom contact labels persist, validate, export, restore and reset', async
     await task.destroy()
   }
   await edit()
-  await page.getByRole('button', { name: 'Load example', exact: true }).click()
+  await loadWorkspaceExample(page)
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Use example', exact: true })
@@ -2302,7 +2588,7 @@ test('custom contact labels persist, validate, export, restore and reset', async
     linkedin: labels.linkedin,
   }
   await expect.poll(savedLabels).toEqual(remaining)
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   await page.getByRole('button', { name: 'Start over', exact: true }).click()
   await page
     .getByRole('dialog')
@@ -2318,8 +2604,8 @@ test('custom section headings persist, validate, export, restore and reset', asy
   page,
 }) => {
   test.setTimeout(120_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example', exact: true }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   async function edit() {
     const switcher = page.getByRole('group', { name: 'Workspace view' })
     if (await switcher.isVisible())
@@ -2368,16 +2654,12 @@ test('custom section headings persist, validate, export, restore and reset', asy
   await page.getByRole('button', { name: /Summary/ }).click()
   await page.getByText('Edit heading: Profile', { exact: true }).click()
   await expect(input).toHaveValue('My Profile')
-  await page
-    .getByRole('combobox', { name: 'Language', exact: true })
-    .selectOption('fr')
+  await selectBuilderLanguage(page, 'fr')
   await page.getByText('Modifier le titre : Profil', { exact: true }).click()
   await expect(page.getByLabel('Titre : Profil', { exact: true })).toHaveValue(
     'My Profile',
   )
-  await page
-    .getByRole('combobox', { name: 'Langue', exact: true })
-    .selectOption('en')
+  await selectBuilderLanguage(page, 'en')
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   await chooseTemplate(page, '005')
   await page.getByRole('button', { name: /Summary/ }).click()
@@ -2404,7 +2686,7 @@ test('custom section headings persist, validate, export, restore and reset', asy
     certifications: 'My Credentials',
   }
   await expect.poll(savedHeadings).toEqual(headings)
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const backupPending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -2445,7 +2727,7 @@ test('custom section headings persist, validate, export, restore and reset', asy
   await expect(
     page.getByText('Edit heading: Additional Information', { exact: true }),
   ).toHaveCount(0)
-  await page.getByRole('button', { name: 'Load example', exact: true }).click()
+  await loadWorkspaceExample(page)
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Use example', exact: true })
@@ -2474,7 +2756,7 @@ test('custom section headings persist, validate, export, restore and reset', asy
     languages: 'Spoken Words',
     certifications: 'My Credentials',
   })
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   await page.getByRole('button', { name: 'Start over', exact: true }).click()
   await page
     .getByRole('dialog')
@@ -2490,8 +2772,8 @@ test('custom color roles persist until a template switch and survive backups, pr
   page,
 }) => {
   test.setTimeout(90_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   await expect(page.getByLabel('Surface', { exact: true })).toHaveCount(0)
   await chooseTemplate(page, '003')
@@ -2577,7 +2859,7 @@ test('custom color roles persist until a template switch and survive backups, pr
   ]) {
     await page.getByLabel(label!, { exact: true }).fill(value!)
   }
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const backupPending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -2642,7 +2924,7 @@ test('custom color roles persist until a template switch and survive backups, pr
 test('brand stays on one line without crowding header actions', async ({
   page,
 }) => {
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.evaluate(() => document.fonts.ready)
   const brand = page.getByRole('link', { name: 'Siravuno home' })
   const actions = page.locator('.header-actions')
@@ -2657,23 +2939,19 @@ test('brand stays on one line without crowding header actions', async ({
     1440, 1200, 1199, 960, 959, 800, 700, 699, 390, 360, 359, 320,
   ]) {
     await page.setViewportSize({ width, height: 1000 })
-    const textBounds = await brand.evaluate((element) => {
-      const text = Array.from(element.childNodes).find(
-        (node) =>
-          node.nodeType === Node.TEXT_NODE &&
-          node.textContent?.includes('Siravuno'),
-      )
-      if (!text) throw new Error('Brand text must be present')
-      const range = document.createRange()
-      range.selectNodeContents(text)
-      const lines = Array.from(range.getClientRects()).filter(
-        (rect) => rect.width > 0,
-      )
-      return {
-        lineCount: lines.length,
-        right: range.getBoundingClientRect().right,
-      }
-    })
+    const textBounds = await brand
+      .getByText('Siravuno', { exact: true })
+      .evaluate((text) => {
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const lines = Array.from(range.getClientRects()).filter(
+          (rect) => rect.width > 0,
+        )
+        return {
+          lineCount: lines.length,
+          right: range.getBoundingClientRect().right,
+        }
+      })
     expect(textBounds.lineCount, `Brand line count at ${width}px`).toBe(1)
     const brandBox = await brand.boundingBox()
     const actionsBox = await actions.boundingBox()
@@ -2697,61 +2975,82 @@ test('brand stays on one line without crowding header actions', async ({
   }
 })
 
-test('language selector aligns with header actions in every language', async ({
+test('preview toolbar keeps document actions after PDF download in every language', async ({
   page,
 }) => {
-  await page.goto('./')
-  const selector = page.locator('.language-control select')
-  for (const [language, label] of [
-    ['en', 'Language'],
-    ['fr', 'Langue'],
-    ['ar', 'اللغة'],
-  ]) {
-    await selector.selectOption(language!)
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
+  const header = page.getByRole('banner')
+  for (const language of ['en', 'fr', 'ar'] as const) {
+    await selectBuilderLanguage(page, language)
     await expect(
-      page.getByRole('combobox', { name: label, exact: true }),
-    ).toBeVisible()
+      header.locator('.save-status, .example-button, .document-actions'),
+    ).toHaveCount(0)
+    const toolbar = page
+      .getByRole('region', { name: translate(language, 'Document preview') })
+      .locator('.preview-toolbar')
+    const status = toolbar.getByRole('status')
+    const example = toolbar.getByRole('button', {
+      name: translate(language, 'Load example'),
+    })
+    const menu = toolbar.getByLabel(translate(language, 'Document actions'))
+    const download = toolbar.getByRole('button', {
+      name: translate(language, 'Download PDF'),
+    })
     await page.evaluate(() => document.fonts.ready)
     for (const width of [1440, 800, 390, 320]) {
       await page.setViewportSize({ width, height: 1000 })
-      const control = await selector.boundingBox()
-      const example = await page.locator('.example-button').boundingBox()
-      const menu = await page.locator('.document-menu > summary').boundingBox()
-      if (!control || !example || !menu)
-        throw new Error('Header controls must be visible')
-      for (const adjacent of [example, menu]) {
-        expect(
-          Math.abs(
-            control.y + control.height / 2 - adjacent.y - adjacent.height / 2,
-          ),
-        ).toBeLessThanOrEqual(1)
+      await showWorkspacePreview(page, language)
+      await expect(toolbar.locator('.preview-label, .live-dot')).toHaveCount(0)
+      await expect(status).toHaveText(translate(language, 'Saved'))
+      await expect(download).toBeEnabled()
+      const bounds = await toolbar.boundingBox()
+      if (!bounds) throw new Error('The preview toolbar must be visible')
+      let previous: typeof bounds | undefined
+      for (const control of [status, example, download, menu]) {
+        const box = await control.boundingBox()
+        if (!box) throw new Error('Every preview action must be visible')
+        expect(box.x).toBeGreaterThanOrEqual(bounds.x)
+        expect(box.x + box.width).toBeLessThanOrEqual(
+          bounds.x + bounds.width + 1,
+        )
+        if (previous && (width === 1440 || control === menu)) {
+          expect(box.y + box.height / 2).toBeCloseTo(
+            previous.y + previous.height / 2,
+            0,
+          )
+          if (language === 'ar')
+            expect(box.x + box.width).toBeLessThan(previous.x)
+          else expect(previous.x + previous.width).toBeLessThan(box.x)
+        }
+        previous = box
       }
-      expect(control.height).toBe(example.height)
-      const brand = await page.locator('.brand').boundingBox()
-      const actions = await page.locator('.header-actions').boundingBox()
-      if (!brand || !actions) throw new Error('Header must be visible')
-      const gap =
-        language === 'ar'
-          ? brand.x - actions.x - actions.width
-          : actions.x - brand.x - brand.width
-      expect(gap).toBeGreaterThanOrEqual(width < 700 ? 8 : 0)
-      const title = await page.locator('.language-control > span').boundingBox()
-      expect(title?.height).toBeLessThanOrEqual(1)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width)
-      if (width === 1440 || width === 320)
-        await page.getByRole('banner').screenshot({
-          path: test
-            .info()
-            .outputPath(`language-selector-${language}-${width}.png`),
-        })
+      if (width === 320) {
+        await menu.click()
+        const items = toolbar.locator('.document-menu-items')
+        await expect(items.getByRole('button')).toHaveText(
+          ['Download backup', 'Restore backup', 'Start over'].map((label) =>
+            translate(language, label),
+          ),
+        )
+        await expect(items.getByRole('link')).toHaveCount(0)
+        const popup = await items.boundingBox()
+        if (!popup) throw new Error('Document actions must open on mobile')
+        expect(popup.x).toBeGreaterThanOrEqual(bounds.x)
+        expect(popup.x + popup.width).toBeLessThanOrEqual(
+          bounds.x + bounds.width + 1,
+        )
+        await menu.click()
+      }
     }
-    await selector.focus()
+    await example.focus()
     await page.keyboard.press('Tab')
-    await expect(page.locator('.example-button')).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(selector).toBeFocused()
+    await expect(download).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(menu).toBeFocused()
   }
 })
 
@@ -2760,8 +3059,8 @@ test('preview stays anchored while the editor scrolls and overflows independentl
   isMobile,
 }) => {
   test.skip(isMobile, 'Side-by-side layout is checked with desktop wheel input')
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await page.getByRole('button', { name: /Experience$/ }).click()
   await preview(page)
 
@@ -2769,6 +3068,8 @@ test('preview stays anchored while the editor scrolls and overflows independentl
     name: 'Document preview',
     exact: true,
   })
+  await expect(pane.getByRole('button', { name: 'Load example' })).toBeVisible()
+  await expect(pane.getByLabel('Document actions')).toBeVisible()
   const editor = page.locator('.editor-pane')
   for (const width of [1440, 800, 700]) {
     await page.setViewportSize({ width, height: 1100 })
@@ -2838,8 +3139,8 @@ test('mobile preview keeps normal page scrolling', async ({
 }) => {
   test.skip(!isMobile, 'Mobile tabs retain their page-scrolling behavior')
   await page.setViewportSize({ width: 390, height: 500 })
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await preview(page)
   const pane = page.getByRole('region', {
     name: 'Document preview',
@@ -2857,13 +3158,15 @@ test('mobile preview keeps normal page scrolling', async ({
     .getByRole('button', { name: 'Edit', exact: true })
     .click()
   await expect(pane).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Load example' })).toBeHidden()
+  await expect(page.getByLabel('Document actions')).toBeHidden()
   await expect(page.getByLabel('Full name', { exact: true })).toBeVisible()
 })
 
 test('personal details place portrait beside full name and stack below 360px', async ({
   page,
 }) => {
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.getByRole('button', { name: 'English', exact: true }).click()
   await page.getByRole('button', { name: 'Use this template' }).click()
   const fullName = page.getByLabel('Full name', { exact: true })
@@ -3015,8 +3318,8 @@ test('edit, reload, choose a template, and download a real text PDF', async ({
     if (/^https?:/.test(request.url()))
       failedRequests.push(`${request.failure()?.errorText} ${request.url()}`)
   })
-  await page.goto('./')
-  await expect(page).toHaveURL(baseURL)
+  await page.goto('./builder/')
+  await expect(page).toHaveURL(new URL('builder/', baseURL).href)
   await expect(page.locator('.workspace-heading')).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'English', exact: true }).click()
@@ -3038,7 +3341,7 @@ test('edit, reload, choose a template, and download a real text PDF', async ({
     )
     .toBe('Building thoughtful, accessible software.')
   await page.reload()
-  await expect(page).toHaveURL(baseURL)
+  await expect(page).toHaveURL(new URL('builder/', baseURL).href)
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
     'Taylor Example',
   )
@@ -3086,24 +3389,25 @@ test('edit, reload, choose a template, and download a real text PDF', async ({
 test('backup, confirmed reset, and restore preserve the document', async ({
   page,
 }) => {
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
     'Alex Morgan',
   )
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const pending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
     .click()
   const bytes = await downloadBytes(await pending)
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   await page.getByRole('button', { name: 'Start over', exact: true }).click()
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await showWorkspaceEdit(page)
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
     'Alex Morgan',
   )
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   await page.getByRole('button', { name: 'Start over', exact: true }).click()
   await page
     .getByRole('dialog')
@@ -3113,6 +3417,8 @@ test('backup, confirmed reset, and restore preserve the document', async ({
     page.getByRole('heading', { name: 'Choose a template' }),
   ).toBeVisible()
   await expect(page.getByLabel('Full name', { exact: true })).toHaveCount(0)
+  await finishBuilderSetup(page)
+  await showWorkspacePreview(page)
   await page.getByLabel('CV backup file').setInputFiles({
     name: 'backup.json',
     mimeType: 'application/json',
@@ -3172,7 +3478,7 @@ test('proficiency display persists, restores and follows template capabilities',
       await task.destroy()
     }
   }
-  await page.goto('./')
+  await page.goto('./builder/')
   await skills()
   const display = page.getByRole('combobox', { name: 'Proficiency display' })
   await expect(display).toHaveValue('both')
@@ -3233,7 +3539,7 @@ test('proficiency display persists, restores and follows template capabilities',
   await page.reload()
   await skills()
   await expect(display).toHaveValue('bar')
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const pending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -3242,7 +3548,9 @@ test('proficiency display persists, restores and follows template capabilities',
   expect(JSON.parse(backup.toString()).appearance.skillProficiencyDisplay).toBe(
     'bar',
   )
+  await edit()
   await display.selectOption('text')
+  await showWorkspacePreview(page)
   await page.getByLabel('CV backup file').setInputFiles({
     name: 'proficiency-backup.json',
     mimeType: 'application/json',
@@ -3305,7 +3613,7 @@ test('proficiency display persists, restores and follows template capabilities',
   await page.reload()
   await skills()
   await expect(display).toHaveValue('dots')
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const dotsDownload = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -3314,7 +3622,9 @@ test('proficiency display persists, restores and follows template capabilities',
   expect(
     JSON.parse(dotsBackup.toString()).appearance.skillProficiencyDisplay,
   ).toBe('dots')
+  await edit()
   await display.selectOption('text')
+  await showWorkspacePreview(page)
   await page.getByLabel('CV backup file').setInputFiles({
     name: 'dots-backup.json',
     mimeType: 'application/json',
@@ -3347,8 +3657,8 @@ test('portrait framing supports apply, cancel, touch, keyboard, templates and ba
   isMobile,
 }) => {
   test.setTimeout(90_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   const source = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 900
@@ -3530,19 +3840,21 @@ test('portrait framing supports apply, cancel, touch, keyboard, templates and ba
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(portrait).toHaveAttribute('src', applied.portrait)
 
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const pending = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
     .click()
   const backup = await downloadBytes(await pending)
   expect(JSON.parse(backup.toString()).cv.personal).toEqual(applied)
+  await showWorkspaceEdit(page)
   await page
     .getByRole('button', { name: 'Remove portrait', exact: true })
     .click()
   await expect
     .poll(async () => (await saved()).cv?.personal?.portraitFraming)
     .toBeUndefined()
+  await showWorkspacePreview(page)
   await page.getByLabel('CV backup file').setInputFiles({
     name: 'portrait-backup.json',
     mimeType: 'application/json',
@@ -3581,7 +3893,7 @@ test('portrait framing supports apply, cancel, touch, keyboard, templates and ba
 test('legacy portraits retain their appearance and can be reframed without reuploading', async ({
   page,
 }) => {
-  await page.goto('./')
+  await page.goto('./builder/')
   const portrait = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 512
@@ -3632,8 +3944,8 @@ test('portrait, rated skills and ordered references persist and render in every 
   page,
 }) => {
   test.setTimeout(90_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   const portrait = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 80
@@ -3721,7 +4033,7 @@ test('portrait, rated skills and ordered references persist and render in every 
   await expect(
     page.getByLabel('Reference name', { exact: true }).first(),
   ).toHaveValue('Casey Example')
-  await page.getByLabel('Document actions', { exact: true }).click()
+  await openDocumentActions(page)
   const pendingBackup = page.waitForEvent('download')
   await page
     .getByRole('button', { name: 'Download backup', exact: true })
@@ -4010,7 +4322,7 @@ test('corrupt data is not overwritten by editing or reload', async ({
   await page.addInitScript((key) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, '{"version":99}')
   }, storageKey)
-  await page.goto('./')
+  await page.goto('./builder/')
   await expect(page.getByRole('alert')).toContainText(
     'saved data has not been changed',
   )
@@ -4032,7 +4344,7 @@ test('removed template IDs fall back without discarding content', async ({
     ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
     { key: storageKey, value: { version: 1, ...document } },
   )
-  await page.goto('./')
+  await page.goto('./builder/')
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
     'Alex Morgan',
   )
@@ -4060,8 +4372,8 @@ test('storage write failure is actionable and does not prevent PDF export', asyn
       throw new DOMException('Quota exceeded', 'QuotaExceededError')
     }
   })
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await expect(page.getByRole('alert')).toContainText('download a backup')
   await preview(page)
 })
@@ -4069,7 +4381,7 @@ test('storage write failure is actionable and does not prevent PDF export', asyn
 test('editor and template controls have no automated accessibility violations', async ({
   page,
 }) => {
-  await page.goto('./')
+  await page.goto('./builder/')
   await page.getByRole('button', { name: 'English', exact: true }).click()
   await page.getByRole('button', { name: 'Use this template' }).click()
   await page.keyboard.press('Tab')
@@ -4108,8 +4420,8 @@ test('template gallery opens at the applied template after cancelling another ca
   page,
   isMobile,
 }) => {
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   const browse = page.getByRole('button', { name: 'Browse templates' })
   const gallery = page.getByRole('dialog', { name: /Templates/ })
@@ -4155,8 +4467,8 @@ test('template gallery supports thumbnails, cancellation and responsive selectio
   isMobile,
 }) => {
   test.setTimeout(90_000)
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Load example' }).click()
+  await page.goto('./builder/')
+  await loadWorkspaceExample(page)
   await page.getByLabel('Full name', { exact: true }).fill('Jordan Gallery')
   await page.getByRole('button', { name: /06 Template & style/ }).click()
   await page.getByLabel('Accent', { exact: true }).fill('#3456a0')

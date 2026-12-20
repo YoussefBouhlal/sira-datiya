@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { TemplatePages } from './TemplatePages'
 import { overviewCopy, previewFilename, publicLanguages } from './content'
 import { galleryCopy, publicTemplateNumbers } from './template-content'
+import { templateRegistry } from '../templates/registry'
 
 describe('public template pages', () => {
   for (const language of publicLanguages) {
@@ -50,7 +51,9 @@ describe('public template pages', () => {
               parsed
                 .querySelector('link[rel="canonical"]')
                 ?.getAttribute('href'),
-            ).toBe(`https://siravuno.com${base}${language}/${path}`)
+            ).toBe(
+              `https://siravuno.com${base}${language === 'en' ? '' : `${language}/`}${path}`,
+            )
             expect(
               Array.from(parsed.querySelectorAll('link[rel="alternate"]')).map(
                 (link) => link.getAttribute('href'),
@@ -58,16 +61,17 @@ describe('public template pages', () => {
             ).toEqual(
               publicLanguages.map(
                 (alternative) =>
-                  `https://siravuno.com${base}${alternative}/${path}`,
+                  `https://siravuno.com${base}${alternative === 'en' ? '' : `${alternative}/`}${path}`,
               ),
             )
             expect(
-              Array.from(parsed.querySelectorAll('.language-navigation a')).map(
+              Array.from(parsed.querySelectorAll('.language-options a')).map(
                 (link) => link.getAttribute('href'),
               ),
             ).toEqual(
               publicLanguages.map(
-                (alternative) => `${base}${alternative}/${path}`,
+                (alternative) =>
+                  `${base}${alternative === 'en' ? '' : `${alternative}/`}${path}`,
               ),
             )
             expect(parsed.querySelector('script')).toBeNull()
@@ -78,21 +82,21 @@ describe('public template pages', () => {
             ).toBe(`${base}${language}/overview.css`)
             expect(
               parsed
-                .querySelector('header .builder-link')
+                .querySelector(
+                  'header.app-header a.button-primary.button-compact',
+                )
                 ?.getAttribute('href'),
-            ).toBe(base)
-            const action = parsed.querySelector('main .builder-link')
+            ).toBe(`${base}builder/`)
+            const action = parsed.querySelector('.export-section .builder-link')
             expect(action?.getAttribute('href')).toBe(
-              number ? `${base}?template=${number}` : base,
+              number ? `${base}builder/?template=${number}` : `${base}builder/`,
             )
             if (number)
               expect(action?.textContent).toContain(
                 galleryCopy[language].useTemplate,
               )
             expect(parsed.querySelector('main')?.textContent).toContain(
-              number
-                ? galleryCopy[language].applyNote
-                : galleryCopy[language].entryNote,
+              galleryCopy[language].applyNote,
             )
             expect(
               Array.from(parsed.querySelectorAll('.export-section p')).map(
@@ -111,57 +115,86 @@ describe('public template pages', () => {
                 ),
               ).toContain(galleryCopy[language].templates[number].limitation)
             }
-            expect(
-              Array.from(parsed.querySelectorAll('img')).map((image) =>
-                image.getAttribute('src'),
-              ),
-            ).toEqual(
-              (number ? [number] : publicTemplateNumbers).map(
-                (candidate) =>
-                  `${base}public-preview/${previewFilename(language, candidate).slice(0, -4)}-900.webp`,
-              ),
-            )
-            for (const image of parsed.querySelectorAll('img')) {
-              const filename = image.getAttribute('src')!.split('/').pop()!
-              const stem = filename.slice(0, -9)
-              const source = image.parentElement?.querySelector('source')
-              expect(source?.getAttribute('type')).toBe('image/webp')
-              expect(source?.getAttribute('srcset')).toBe(
-                [480, 900, 1240]
-                  .map(
-                    (width) =>
-                      `${base}public-preview/${stem}-${width}.webp ${width}w`,
-                  )
-                  .join(', '),
+            if (!number) {
+              const numbers = templateRegistry.templates.map(({ name }) => name)
+              expect(
+                Array.from(
+                  parsed.querySelectorAll('.catalog-actions .builder-link'),
+                  (link) => link.getAttribute('href'),
+                ),
+              ).toEqual(
+                numbers.map(
+                  (candidate) => `${base}builder/?template=${candidate}`,
+                ),
               )
-              expect(source?.getAttribute('sizes')).toBeTruthy()
-              expect(parsed.querySelector('link[as="image"]')).toBeNull()
-              expect(image.getAttribute('width')).toBe('900')
-              expect(image.getAttribute('height')).toBe('1273')
-              expect(image.getAttribute('alt')).toBe(
-                galleryCopy[language].templates[
-                  publicTemplateNumbers.find((candidate) =>
-                    filename.includes(candidate),
-                  )!
-                ].imageAlt,
+              expect(
+                Array.from(
+                  parsed.querySelectorAll(
+                    '.catalog-actions a:not(.builder-link)',
+                  ),
+                  (link) => link.getAttribute('href'),
+                ),
+              ).toEqual(
+                publicTemplateNumbers.map(
+                  (candidate) =>
+                    `${base}${language === 'en' ? '' : `${language}/`}templates/${candidate}/`,
+                ),
               )
-              const secondary = !number && !filename.includes('001')
-              expect(image.getAttribute('loading')).toBe(
-                secondary ? 'lazy' : 'eager',
+              expect(
+                Array.from(
+                  parsed.querySelectorAll('.template-grid img'),
+                  (image) => image.getAttribute('src'),
+                ),
+              ).toEqual(
+                numbers.map(
+                  (candidate) =>
+                    `${base}builder-thumbnails/${language}-${candidate}-640.webp`,
+                ),
               )
-              expect(image.getAttribute('fetchpriority')).toBe(
-                secondary ? null : 'high',
-              )
-              const png = readFileSync(`public/public-preview/${stem}.png`)
-              for (const width of [480, 900, 1240]) {
-                const bytes = readFileSync(
-                  `public/public-preview/${stem}-${width}.webp`,
+            } else
+              for (const image of parsed.querySelectorAll('main img')) {
+                expect(image.getAttribute('src')).toBe(
+                  `${base}public-preview/${previewFilename(language, number).slice(0, -4)}-900.webp`,
                 )
-                expect(bytes.toString('ascii', 0, 4)).toBe('RIFF')
-                expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
-                expect(bytes.length).toBeLessThan(png.length)
+                const filename = image.getAttribute('src')!.split('/').pop()!
+                const stem = filename.slice(0, -9)
+                const source = image.parentElement?.querySelector('source')
+                expect(source?.getAttribute('type')).toBe('image/webp')
+                expect(source?.getAttribute('srcset')).toBe(
+                  [480, 900, 1240]
+                    .map(
+                      (width) =>
+                        `${base}public-preview/${stem}-${width}.webp ${width}w`,
+                    )
+                    .join(', '),
+                )
+                expect(source?.getAttribute('sizes')).toBeTruthy()
+                expect(
+                  parsed.querySelector(
+                    `link[as="image"]:not([href="${base}images/siravuno-icon.webp"])`,
+                  ),
+                ).toBeNull()
+                expect(image.getAttribute('width')).toBe('900')
+                expect(image.getAttribute('height')).toBe('1273')
+                expect(image.getAttribute('alt')).toBe(
+                  galleryCopy[language].templates[
+                    publicTemplateNumbers.find((candidate) =>
+                      filename.includes(candidate),
+                    )!
+                  ].imageAlt,
+                )
+                expect(image.getAttribute('loading')).toBe('eager')
+                expect(image.getAttribute('fetchpriority')).toBe('high')
+                const png = readFileSync(`public/public-preview/${stem}.png`)
+                for (const width of [480, 900, 1240]) {
+                  const bytes = readFileSync(
+                    `public/public-preview/${stem}-${width}.webp`,
+                  )
+                  expect(bytes.toString('ascii', 0, 4)).toBe('RIFF')
+                  expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
+                  expect(bytes.length).toBeLessThan(png.length)
+                }
               }
-            }
             expect(storage).not.toHaveBeenCalled()
           } finally {
             storage.mockRestore()
