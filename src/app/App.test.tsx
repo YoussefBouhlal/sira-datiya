@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
 import { createDocument, createEmptyCv } from '../domain/cv/defaults'
 import { createExampleCv } from '../domain/cv/example'
 import type { CvData } from '../domain/cv/types'
@@ -22,8 +22,20 @@ const builderTitles = {
 }
 
 vi.mock('../features/pdf-export', () => ({
-  default: ({ cv }: { cv: CvData }) => (
-    <p>{cv.personal.fullName || 'Empty CV preview'}</p>
+  default: ({
+    cv,
+    actions,
+    trailingActions,
+  }: {
+    cv: CvData
+    actions: ReactNode
+    trailingActions: ReactNode
+  }) => (
+    <>
+      {actions}
+      {trailingActions}
+      <p>{cv.personal.fullName || 'Empty CV preview'}</p>
+    </>
   ),
 }))
 
@@ -48,6 +60,33 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
+function workspace() {
+  return within(screen.getByRole('main'))
+}
+
+it('switches the document language from the header dropdown without leaving the Builder', () => {
+  const document = createDocument('modern', 'en')
+  document.cv.personal.fullName = 'Alex Example'
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...document }))
+  window.history.replaceState(null, '', '/builder/')
+  render(<App />)
+
+  const header = within(screen.getByRole('banner'))
+  const menu = header
+    .getByText('English', { selector: 'summary span' })
+    .closest('details')!
+  menu.open = true
+  fireEvent.click(header.getByRole('button', { name: 'Français' }))
+
+  const trigger = header
+    .getByText('Français', { selector: 'summary span' })
+    .closest('summary')
+  expect(menu.open).toBe(false)
+  expect(trigger).toHaveFocus()
+  expect(screen.getByLabelText('Nom complet')).toHaveValue('Alex Example')
+  expect(window.location.pathname).toBe('/builder/')
+})
+
 it('applies public entry after explicit language choice and skips template selection in StrictMode', () => {
   window.history.replaceState(null, '', '/?template=003')
   render(
@@ -59,7 +98,7 @@ it('applies public entry after explicit language choice and skips template selec
     screen.getByRole('heading', { name: 'Choose your language' }),
   ).toHaveFocus()
   expect(window.location.search).toBe('?template=003')
-  fireEvent.click(screen.getByRole('button', { name: 'English' }))
+  fireEvent.click(workspace().getByRole('button', { name: 'English' }))
   expect(
     screen.getByRole('heading', { name: 'Personal details' }),
   ).toHaveFocus()
@@ -78,7 +117,9 @@ it('opens an appearance-only draft directly without another language or template
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...document }))
   window.history.replaceState(null, '', '/?template=005')
   render(<App />)
-  expect(screen.getByLabelText('Langue')).toHaveValue('fr')
+  expect(
+    screen.getByText('Français', { selector: 'summary span' }),
+  ).toBeVisible()
   expect(screen.getByLabelText(translate('fr', 'Full name'))).toHaveValue('')
   expect(
     screen.queryByRole('heading', { name: 'Choisir un modèle' }),
@@ -114,25 +155,38 @@ it('keeps the initial public-entry language screen full-width without editor nav
   ).toHaveFocus()
 })
 
-it('keeps public links in document actions without creating a draft on first visits', () => {
+it('keeps document actions in the preview after first-visit setup', async () => {
   render(<App />)
   expect(
     within(screen.getByRole('main')).getByRole('link', {
       name: 'Browse templates',
     }),
   ).toBeVisible()
-  const menu = screen.getByLabelText('Document actions').closest('details')!
-  expect(menu).not.toHaveAttribute('open')
-  fireEvent.click(screen.getByLabelText('Document actions'))
-  expect(menu).toHaveAttribute('open')
-  expect(screen.getByRole('link', { name: 'About Siravuno' })).toHaveAttribute(
-    'href',
-    `${import.meta.env.BASE_URL}en/`,
-  )
-  expect(
-    screen.getByRole('link', { name: 'Privacy and analytics' }),
-  ).toHaveAttribute('href', `${import.meta.env.BASE_URL}en/privacy/`)
+  expect(screen.queryByLabelText('Document actions')).not.toBeInTheDocument()
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+
+  fireEvent.click(workspace().getByRole('button', { name: 'English' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Use this template' }))
+  const header = within(screen.getByRole('banner'))
+  expect(
+    header.getByText('English', { selector: 'summary span' }),
+  ).toBeVisible()
+  expect(header.queryByLabelText('Document actions')).not.toBeInTheDocument()
+  const preview = within(
+    screen.getByRole('region', { name: 'Document preview' }),
+  )
+  const trigger = await preview.findByLabelText('Document actions')
+  expect(preview.getByRole('status')).toBeInTheDocument()
+  expect(preview.getByRole('button', { name: 'Load example' })).toBeVisible()
+  const menu = trigger.closest('details')!
+  expect(menu).not.toHaveAttribute('open')
+  fireEvent.click(trigger)
+  expect(menu).toHaveAttribute('open')
+  const popup = within(menu)
+  expect(popup.getByRole('button', { name: 'Download backup' })).toBeVisible()
+  expect(popup.getByRole('button', { name: 'Restore backup' })).toBeVisible()
+  expect(popup.getByRole('button', { name: 'Start over' })).toBeVisible()
+  expect(popup.queryAllByRole('link')).toHaveLength(0)
 })
 
 it.each(['en', 'fr', 'ar'] as const)(
@@ -169,7 +223,7 @@ it.each(['en', 'fr', 'ar'] as const)(
       })
       expect(gallery).toHaveAttribute(
         'href',
-        `${import.meta.env.BASE_URL}${language}/templates/`,
+        `${import.meta.env.BASE_URL}${language === 'en' ? '' : `${language}/`}templates/`,
       )
       gallery.addEventListener('click', (event) => event.preventDefault(), {
         once: true,
@@ -178,24 +232,26 @@ it.each(['en', 'fr', 'ar'] as const)(
       window.dispatchEvent(new Event('pagehide'))
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
       expect(localStorage.getItem(LANGUAGE_PREFERENCE_KEY)).toBeNull()
-      expect(screen.getByRole('button', { name: 'English' })).toBeVisible()
-      expect(screen.getByRole('button', { name: 'Français' })).toBeVisible()
-      expect(screen.getByRole('button', { name: 'العربية' })).toBeVisible()
+      expect(workspace().getByRole('button', { name: 'English' })).toBeVisible()
+      expect(
+        workspace().getByRole('button', { name: 'Français' }),
+      ).toBeVisible()
+      expect(workspace().getByRole('button', { name: 'العربية' })).toBeVisible()
     } finally {
       preferredLanguages.mockRestore()
     }
   },
 )
 
-it.each(['About Siravuno', 'Privacy and analytics'])(
+it.each(['Siravuno home', 'Privacy and analytics'])(
   'cancels %s navigation when the saved draft is unreadable',
   (name) => {
     localStorage.setItem(STORAGE_KEY, '{"version":99}')
     render(<App />)
-    fireEvent.click(screen.getByLabelText('Document actions'))
+    if (name === 'Privacy and analytics')
+      fireEvent.click(screen.getByRole('button', { name: 'CV storage' }))
     const link = screen.getByRole('link', { name })
     expect(fireEvent.click(link)).toBe(false)
-    expect(link.closest('details')).not.toHaveAttribute('open')
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Download a JSON backup before leaving this page.',
     )
@@ -208,39 +264,41 @@ it('asks first-time visitors for a language before templates and remembers the c
   expect(
     screen.getByRole('heading', { name: 'Choose your language' }),
   ).toHaveFocus()
-  expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute(
+  expect(workspace().getByRole('button', { name: 'English' })).toHaveAttribute(
     'lang',
     'en',
   )
-  expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute(
+  expect(workspace().getByRole('button', { name: 'Français' })).toHaveAttribute(
     'lang',
     'fr',
   )
-  expect(screen.getByRole('button', { name: 'العربية' })).toHaveAttribute(
+  expect(workspace().getByRole('button', { name: 'العربية' })).toHaveAttribute(
     'lang',
     'ar',
   )
   expect(
     screen.queryByRole('heading', { name: 'Choose a template' }),
   ).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Français' }))
+  fireEvent.click(workspace().getByRole('button', { name: 'Français' }))
   expect(
     screen.getByRole('heading', { name: 'Choisir un modèle' }),
   ).toHaveFocus()
-  expect(screen.getByLabelText('Langue')).toHaveValue('fr')
+  expect(
+    screen.getByText('Français', { selector: 'summary span' }),
+  ).toBeVisible()
   unmount()
   render(<App />)
   expect(
     screen.getByRole('heading', { name: 'Choisir un modèle' }),
   ).toBeInTheDocument()
   expect(
-    screen.queryByRole('button', { name: 'Français' }),
+    workspace().queryByRole('button', { name: 'Français' }),
   ).not.toBeInTheDocument()
 })
 
 it('opens empty CVs with samples and applies appearance without inserting sample content', async () => {
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'English' }))
+  fireEvent.click(workspace().getByRole('button', { name: 'English' }))
   expect(
     screen.getByRole('heading', { name: 'Choose a template' }),
   ).toHaveFocus()
@@ -281,7 +339,7 @@ it.each([
   'opens translated templates after choosing %s',
   (label, language, heading, direction, inspect) => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: label }))
+    fireEvent.click(workspace().getByRole('button', { name: label }))
     expect(screen.getByRole('heading', { name: heading })).toHaveFocus()
     expect(window.document.documentElement).toHaveAttribute('lang', language)
     expect(window.document.documentElement).toHaveAttribute('dir', direction)
@@ -379,15 +437,19 @@ it('switches the whole interface without changing content and keeps language on 
   document.cv.summary = 'Keep exactly this text.'
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...document }))
   render(<App />)
-  fireEvent.change(screen.getByLabelText('Language'), {
-    target: { value: 'fr' },
-  })
+  const header = within(screen.getByRole('banner'))
+  const menu = header
+    .getByText('English', { selector: 'summary span' })
+    .closest('details')!
+  menu.open = true
+  fireEvent.click(header.getByRole('button', { name: 'Français' }))
   expect(screen.getByLabelText('Nom complet', { exact: true })).toHaveValue(
     'ليلى Example',
   )
   expect(window.document.documentElement).toHaveAttribute('lang', 'fr')
   expect(window.document.title).toBe(builderTitles.fr)
-  fireEvent.change(screen.getByLabelText('Langue'), { target: { value: 'ar' } })
+  menu.open = true
+  fireEvent.click(header.getByRole('button', { name: 'العربية' }))
   expect(screen.getByLabelText('الاسم الكامل', { exact: true })).toHaveValue(
     'ليلى Example',
   )
@@ -407,5 +469,7 @@ it('switches the whole interface without changing content and keeps language on 
   expect(
     screen.getByRole('heading', { name: 'اختر قالبًا' }),
   ).toBeInTheDocument()
-  expect(screen.getByLabelText('اللغة')).toHaveValue('ar')
+  expect(
+    header.getByText('العربية', { selector: 'summary span' }),
+  ).toBeVisible()
 })

@@ -1,4 +1,13 @@
+import thumbnailManifest from '../../public/builder-thumbnails/manifest.json' with { type: 'json' }
 import type { PublicLanguage } from './content.ts'
+
+export const catalogNumbers = Object.keys(thumbnailManifest.files).flatMap(
+  (filename) => filename.match(/^en-(\d+)-640\.webp$/)?.[1] ?? [],
+)
+
+export function selectShowcaseNumbers() {
+  return ['003', '008', '013', '014', '017', '022', '024', '028'] as const
+}
 
 export const publicTemplateNumbers = ['001', '003', '005'] as const
 export type PublicTemplateNumber = (typeof publicTemplateNumbers)[number]
@@ -24,6 +33,7 @@ type GalleryCopy = {
   overview: string
   navigation: string
   detail: string
+  templateLabel: string
   useHeading: string
   limitationHeading: string
   previewHeading: string
@@ -38,10 +48,11 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
   en: {
     heading: 'Siravuno CV templates',
     description:
-      'Compare three Siravuno CV layouts: a serif single column, a sidebar layout and a text-first design. Explore fictional English, French and Arabic previews.',
-    overview: 'About Siravuno',
+      'Browse the full catalog of Siravuno CV templates. Compare fictional previews and choose a layout for your CV.',
+    overview: 'Home',
     navigation: 'Template page language',
     detail: 'Explore template',
+    templateLabel: 'Template',
     useHeading: 'When this layout fits',
     limitationHeading: 'What to consider',
     previewHeading: 'Fictional PDF preview',
@@ -51,7 +62,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     entryNote:
       'Opening the builder does not select this template or load the example. Choose your template inside the builder; your existing CV content and document language stay unchanged.',
     availability:
-      'A selection of three layouts from the builder. Each supports English, French and Arabic, optional portraits, A4 and US Letter. These previews show the first page of a fictional A4 CV; your content and settings determine the final page count.',
+      'These layouts support English, French and Arabic, optional portraits, A4 and US Letter. The previews show fictional A4 CVs; your content and settings determine the final page count.',
     templates: {
       '001': {
         name: 'Template 001',
@@ -88,10 +99,11 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
   fr: {
     heading: 'Modèles de CV Siravuno',
     description:
-      'Comparez trois modèles de CV Siravuno : une colonne à empattements, une barre latérale et une présentation centrée sur le texte. Exemples fictifs en français, anglais et arabe.',
-    overview: 'À propos de Siravuno',
+      'Parcourez le catalogue complet des modèles de CV Siravuno. Comparez des exemples fictifs et choisissez une présentation pour votre CV.',
+    overview: 'Accueil',
     navigation: 'Langue de la page des modèles',
     detail: 'Découvrir le modèle',
+    templateLabel: 'Modèle',
     useHeading: 'Quand choisir cette présentation',
     limitationHeading: 'Points à vérifier',
     previewHeading: 'Aperçu PDF fictif',
@@ -101,7 +113,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     entryNote:
       'Ouvrir l’éditeur ne sélectionne pas ce modèle et ne charge pas l’exemple. Choisissez votre modèle dans l’éditeur ; le contenu de votre CV existant et la langue du document sont conservés.',
     availability:
-      'Une sélection de trois présentations disponibles dans l’éditeur. Chacune prend en charge le français, l’anglais et l’arabe, un portrait facultatif et les formats A4 et US Letter. Ces aperçus montrent la première page d’un CV fictif au format A4 ; votre contenu et vos réglages déterminent le nombre final de pages.',
+      'Ces modèles prennent en charge le français, l’anglais et l’arabe, un portrait facultatif et les formats A4 et US Letter. Les aperçus montrent des CV fictifs au format A4 ; le contenu et les réglages déterminent le nombre de pages.',
     templates: {
       '001': {
         name: 'Modèle 001',
@@ -138,10 +150,11 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
   ar: {
     heading: 'قوالب السيرة الذاتية من Siravuno',
     description:
-      'قارن ثلاثة قوالب من Siravuno: عمود واحد بطابع تقليدي، وتخطيط بشريط جانبي، وتصميم يركز على النص. أمثلة خيالية بالعربية والفرنسية والإنجليزية.',
-    overview: 'عن Siravuno',
+      'تصفّح جميع قوالب السيرة الذاتية من Siravuno. قارن النماذج الخيالية واختر التصميم المناسب لسيرتك الذاتية.',
+    overview: 'الرئيسية',
     navigation: 'لغة صفحة القوالب',
     detail: 'استكشف القالب',
+    templateLabel: 'القالب',
     useHeading: 'متى يناسبك هذا التخطيط',
     limitationHeading: 'ما ينبغي مراجعته',
     previewHeading: 'معاينة PDF خيالية',
@@ -151,7 +164,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     entryNote:
       'فتح المحرر لا يختار هذا القالب ولا يحمّل المثال. اختر القالب داخل المحرر؛ يبقى محتوى سيرتك الذاتية الحالية ولغة المستند دون تغيير.',
     availability:
-      'مجموعة مختارة من ثلاثة تخطيطات متاحة في المحرر. يدعم كل منها العربية والفرنسية والإنجليزية، وصورة شخصية اختيارية، وورق A4 وUS Letter. تعرض هذه المعاينات الصفحة الأولى من سيرة خيالية على ورق A4؛ يحدد محتواك وإعداداتك عدد الصفحات النهائي.',
+      'تدعم هذه القوالب العربية والفرنسية والإنجليزية وصورة شخصية اختيارية ومقاسي A4 وUS Letter. تعرض المعاينات سيرًا ذاتية خيالية بمقاس A4؛ يحدد محتواك وإعداداتك عدد الصفحات النهائي.',
     templates: {
       '001': {
         name: 'القالب 001',

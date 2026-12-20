@@ -21,29 +21,29 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. For an example document, choose **Load example**.
+Open the local address printed by Vite for the Homepage, or open `/builder/`
+directly. For an example document, choose **Load example** in the Builder.
 
-The builder stays at `/`. Product overviews are available at `/en/`, `/fr/`,
-and `/ar/`, with ordinary language links between them. **About Siravuno** above
-the builder workspace opens the English overview. That link saves pending
-edits before leaving and stays in the editor if saving fails. The overview is
-static HTML with local fonts and a matching fictional template image; it contains no
-client JavaScript and never reads the saved CV. It links directly back to the
-builder without changing the document language. Arabic uses right-to-left layout
-and bundled Amiri fonts. Each overview links to a public template gallery at
-`/<language>/templates/`, with detail pages for `001`, `003`, and `005`, such as
-`/en/templates/003/`. All three languages have distinct layout descriptions,
-use cases, limitations, and matching fictional previews. Builder links do not
-preselect a template or load an example; choose a template inside the builder.
-Help pages at `/<language>/help/` explain autosave limits, editable JSON backups,
+The Homepage is available at `/`, `/fr/`, and `/ar/`. The same eight curated
+templates appear in the showcase in all three languages. The Homepage uses static
+HTML, local fonts and fictional previews; it never reads the saved CV. **Open
+Builder** goes to `/builder/` without changing the document language. The
+Builder's brand link saves pending edits before leaving.
+The full gallery at `/templates/` shows every registered template.
+**Use this template** opens the Builder with the selected layout, keeping CV
+content and document language. Templates `001`, `003`, and `005` also have
+localized detail pages, such as `/templates/003/`.
+English public pages have no language prefix; the French and Arabic versions use
+`/fr/` and `/ar/`. Retired `/en/` page URLs return 404 without redirects.
+Help pages (`/help/` in English) explain autosave limits, editable JSON backups,
 confirmed restore, PDF review, language behavior, and recovery from saving problems.
 They are linked from overviews and template pages and remain script-free and
-independent of private storage. Privacy pages at `/<language>/privacy/` describe
+independent of private storage. Privacy pages (`/privacy/` in English) describe
 local data, backups, deletion, immediate builder analytics without opt-in, and
-third-party collection limits. The workspace and CV storage dialog link to the
+third-party collection limits. The CV storage dialog links to the
 document-language privacy page with the same pending-save guard. Public pages
-remain analytics-free. The localized overviews and privacy pages identify
-youssef bouhlal as maintainer and operator and link to contact@siravuno.com for
+remain analytics-free. The Homepages link to contact@siravuno.com; the privacy
+pages identify youssef bouhlal as maintainer and operator. Use the address for
 feedback, bug reports, and privacy questions. Do not send CVs, backups, or
 sensitive personal information; no response time is promised. Provider retention
 settings and deployed behavior still need verification; the technical disclosure

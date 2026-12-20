@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { pdf } from '@react-pdf/renderer'
 import type { Appearance, CvData } from '../../domain/cv/types'
 import type { TemplateDefinition } from '../../templates/types'
 
@@ -11,7 +10,10 @@ export function generatePdfDocument(
   template: TemplateDefinition,
 ) {
   const result = renderQueue.then(async () => {
-    const render = await template.load()
+    const [{ pdf }, render] = await Promise.all([
+      import('@react-pdf/renderer'),
+      template.load(),
+    ])
     return pdf(render({ cv, appearance })).toBlob()
   })
   renderQueue = result.then(

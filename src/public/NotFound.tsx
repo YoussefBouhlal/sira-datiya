@@ -1,5 +1,7 @@
-import { ArrowRight, FileText } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { languageNames, overviewCopy, publicLanguages } from './content.ts'
+import { builderPath, homepagePath } from './paths.ts'
+import { PublicHeader } from './PublicHeader.tsx'
 
 const messages = {
   en: {
@@ -31,12 +33,10 @@ export function NotFound({ base }: { base: string }) {
         <a className="skip-link" href="#not-found">
           {overviewCopy.en.skip}
         </a>
-        <header className="site-header">
-          <a className="wordmark" href={`${base}en/`}>
-            <FileText size={24} aria-hidden="true" />
-            <bdi>Siravuno</bdi>
-          </a>
-        </header>
+        <PublicHeader
+          base={base}
+          pathForLanguage={(language) => homepagePath(base, language)}
+        />
         <main id="not-found" className="not-found">
           <h1>
             404 <span>Page not found</span>
@@ -51,11 +51,14 @@ export function NotFound({ base }: { base: string }) {
               >
                 <h2 id={`missing-${language}`}>{messages[language].heading}</h2>
                 <p>{messages[language].description}</p>
-                <a className="builder-link" href={base}>
+                <a className="builder-link" href={builderPath(base)}>
                   {overviewCopy[language].builder}
                   <ArrowRight size={17} aria-hidden="true" />
                 </a>
-                <a className="not-found-overview" href={`${base}${language}/`}>
+                <a
+                  className="not-found-overview"
+                  href={homepagePath(base, language)}
+                >
                   <span lang="en">Siravuno</span> · {languageNames[language]}
                 </a>
               </section>

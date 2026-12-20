@@ -56,8 +56,15 @@ _Avoid_: Interface language, CV language
 **Public page**:
 Product, template, or help information available independently of a person's CV. Any CV examples on a public page are fictional template samples, not personal drafts.
 
-**Public overview**:
-A public page describing Siravuno as a CV builder. Translated public overviews describe the same application, not separate products or templates.
+**Homepage**:
+Siravuno's public starting point for discovering the Builder and browsing CV templates. Its language versions describe the same product and template collection.
+_Avoid_: Public overview
+
+**Builder**:
+The workspace where a person creates, edits, and exports their own CV, distinct from public pages that show fictional samples.
+
+**Editable backup**:
+A copy of a CV draft that a person can restore in the Builder, including on another device. A PDF export is for sharing and is not an editable backup.
 
 **Public page language**:
 The language of a public page's information and navigation, independent of the person's document language.
@@ -71,11 +78,14 @@ The on-screen representation of the CV with its current content and appearance.
 **Template gallery**:
 The collection of available templates presented for browsing and comparison.
 
+**Template showcase**:
+A handpicked selection of template samples on the Homepage that introduces the full template gallery. It shows the range of designs rather than ranking templates by use or choosing one for a CV.
+
 **Candidate template**:
 A template highlighted for consideration but not yet confirmed as the CV's chosen appearance.
 
 **Public template entry**:
-An explicit choice to use a template from its public detail page, applying its presentation to the person's CV without replacing their content. This differs from an unconfirmed candidate template in the builder gallery.
+An explicit choice to use a template from a public gallery or detail page, applying its presentation to the person's CV without replacing their content or changing their document language. Browsing a sample is not a public template entry.
 
 **Template sample**:
 A representation of a template populated with fictional CV content, separate from the person's own CV.

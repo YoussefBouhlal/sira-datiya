@@ -48,8 +48,10 @@ it('keeps domain, feature and template ownership boundaries intact', () => {
           : [specifier]
         const fail = () =>
           violations.push(`${relative(sourceRoot, path)} -> ${specifier}`)
+        const sharedHeader = 'components/SiteHeader.tsx'
         if (
           from[0] === 'public' &&
+          target.join('/') !== sharedHeader &&
           [
             'app',
             'domain',
@@ -59,6 +61,11 @@ it('keeps domain, feature and template ownership boundaries intact', () => {
             'components',
             'i18n',
           ].includes(target[0] ?? '')
+        )
+          fail()
+        if (
+          from.join('/') === sharedHeader &&
+          !['react', 'lucide-react'].includes(specifier)
         )
           fail()
         if (

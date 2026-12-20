@@ -89,9 +89,9 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     heading: 'Siravuno CV Builder',
     skip: 'Skip to content',
     builder: 'Open CV builder',
-    navigation: 'Overview language',
+    navigation: 'Language',
     languages: 'ENGLISH / FRENCH / ARABIC',
-    lead: 'Create a CV, choose its presentation, and download a PDF. No account required.',
+    lead: 'Build your CV quickly and switch templates without starting over. No account required.',
     languageNote:
       'English, French and Arabic, including right-to-left Arabic layouts. Changing language translates default labels, not your written content.',
     pricingNote:
@@ -135,9 +135,9 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     heading: 'Siravuno, créateur de CV',
     skip: 'Aller au contenu',
     builder: 'Créer mon CV',
-    navigation: 'Langue de la présentation',
+    navigation: 'Langue',
     languages: 'ANGLAIS / FRANÇAIS / ARABE',
-    lead: 'Créez un CV, choisissez sa présentation et téléchargez un PDF. Aucun compte nécessaire.',
+    lead: 'Créez rapidement votre CV et changez de modèle sans repartir de zéro. Aucun compte requis.',
     languageNote:
       'Anglais, français et arabe, avec des mises en page arabes de droite à gauche. Changer de langue traduit les libellés par défaut, pas le contenu que vous avez rédigé.',
     pricingNote:
@@ -184,9 +184,9 @@ export const overviewCopy: Record<PublicLanguage, OverviewCopy> = {
     heading: 'Siravuno لإنشاء السيرة الذاتية',
     skip: 'انتقل إلى المحتوى',
     builder: 'افتح محرر السيرة الذاتية',
-    navigation: 'لغة صفحة التعريف',
+    navigation: 'اللغة',
     languages: 'الإنجليزية / الفرنسية / العربية',
-    lead: 'أنشئ سيرة ذاتية واختر طريقة عرضها ونزّل ملف PDF. لا تحتاج إلى حساب.',
+    lead: 'أنشئ سيرتك الذاتية بسرعة وبدّل بين القوالب دون البدء من جديد. لا تحتاج إلى حساب.',
     languageNote:
       'الإنجليزية والفرنسية والعربية، مع تخطيطات عربية من اليمين إلى اليسار. يترجم تغيير اللغة التسميات الافتراضية، وليس المحتوى الذي كتبته.',
     pricingNote:

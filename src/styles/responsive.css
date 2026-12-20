@@ -32,16 +32,6 @@
   .app-shell {
     grid-template-columns: 190px minmax(0, 1fr);
   }
-  .app-shell .brand {
-    width: 190px;
-    padding-inline-start: 23px;
-  }
-  .app-shell .header-actions {
-    gap: 9px;
-  }
-  .app-shell .save-status > span {
-    display: none;
-  }
   .app-shell .document-path {
     padding-left: 24px;
   }
@@ -74,18 +64,8 @@
 
 @media (max-width: 959px) {
   .app-shell {
-    --header-height: 68px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 68px auto 1fr;
-  }
-  .app-shell .app-header {
-    height: 68px;
-    padding-inline-end: 17px;
-  }
-  .app-shell .brand {
-    width: 150px;
-    padding-inline-start: 20px;
-    font-size: 27px;
+    grid-template-rows: var(--header-height) auto 1fr;
   }
   .app-shell .document-path {
     padding-left: 0;
@@ -185,28 +165,8 @@
     width: 100%;
     justify-content: center;
   }
-  .app-shell .app-header {
-    padding-inline-end: 12px;
-  }
-  .app-shell .brand {
-    width: 120px;
-    padding-inline-start: 12px;
-  }
-  .app-shell .brand-symbol {
-    margin-inline-end: 3px;
-    width: 27px;
-  }
   .app-shell .document-path {
     display: none;
-  }
-  .app-shell .header-actions {
-    gap: 9px;
-    padding-inline-start: 0;
-  }
-  .app-shell .example-button {
-    padding: 8px 9px;
-    font-size: 10px;
-    gap: 6px;
   }
   .app-shell .sidebar {
     padding: 8px;
@@ -280,21 +240,6 @@
 }
 
 @media (max-width: 359px) {
-  .app-shell .app-header {
-    padding-inline-end: 8px;
-  }
-  .app-shell .brand {
-    padding-inline-start: 8px;
-  }
-  .app-shell .header-actions {
-    gap: 4px;
-  }
-  .app-shell .example-button {
-    padding-inline: 3px;
-  }
-  .app-shell .save-status {
-    display: none;
-  }
   .app-shell .field-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -324,22 +269,6 @@ html[dir='rtl'] .preview-pagination svg {
   overflow-wrap: anywhere;
 }
 @media (max-width: 699px) {
-  .app-shell .app-header {
-    column-gap: 8px;
-  }
-  .app-shell .brand {
-    width: auto;
-    font-size: 20px;
-  }
-  .app-shell .header-actions {
-    gap: 6px;
-  }
-  .language-control select {
-    width: 88px;
-    height: 36px;
-    min-height: 36px;
-    font-size: 13px;
-  }
   .app-shell .example-button {
     width: 34px;
     height: 36px;

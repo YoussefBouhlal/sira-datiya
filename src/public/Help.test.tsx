@@ -40,7 +40,9 @@ describe('public help pages', () => {
               parsed
                 .querySelector('link[rel="canonical"]')
                 ?.getAttribute('href'),
-            ).toBe(`https://siravuno.com${base}${language}/${page}/`)
+            ).toBe(
+              `https://siravuno.com${base}${language === 'en' ? '' : `${language}/`}${page}/`,
+            )
             expect(
               Array.from(parsed.querySelectorAll('link[rel="alternate"]')).map(
                 (link) => link.getAttribute('href'),
@@ -48,16 +50,17 @@ describe('public help pages', () => {
             ).toEqual(
               publicLanguages.map(
                 (alternative) =>
-                  `https://siravuno.com${base}${alternative}/${page}/`,
+                  `https://siravuno.com${base}${alternative === 'en' ? '' : `${alternative}/`}${page}/`,
               ),
             )
             expect(
-              Array.from(parsed.querySelectorAll('.language-navigation a')).map(
+              Array.from(parsed.querySelectorAll('.language-options a')).map(
                 (link) => link.getAttribute('href'),
               ),
             ).toEqual(
               publicLanguages.map(
-                (alternative) => `${base}${alternative}/${page}/`,
+                (alternative) =>
+                  `${base}${alternative === 'en' ? '' : `${alternative}/`}${page}/`,
               ),
             )
             expect(
@@ -66,7 +69,7 @@ describe('public help pages', () => {
                 ?.getAttribute('href'),
             ).toBe(`${base}${language}/overview.css`)
             for (const link of parsed.querySelectorAll('.builder-link'))
-              expect(link.getAttribute('href')).toBe(base)
+              expect(link.getAttribute('href')).toBe(`${base}builder/`)
             for (const section of copy.sections) {
               expect(parsed.getElementById(section.id)?.textContent).toBe(
                 section.heading,
@@ -113,7 +116,9 @@ describe('public help pages', () => {
               expect(sample?.querySelector('a[href="#pdf"]')).not.toBeNull()
               const saving = parsed.getElementById('saving')?.parentElement
               expect(
-                saving?.querySelector(`a[href="${base}${language}/privacy/"]`),
+                saving?.querySelector(
+                  `a[href="${base}${language === 'en' ? '' : `${language}/`}privacy/"]`,
+                ),
               ).not.toBeNull()
               const recovery = parsed.getElementById('recovery')?.parentElement
               for (const target of ['backup', 'restore'])

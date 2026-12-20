@@ -1,11 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CircleHelp,
   Eye,
-  FileText,
   LoaderCircle,
   LockKeyhole,
   PencilLine,
@@ -13,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { LanguageDropdown, SiteHeader } from '../components/SiteHeader'
 import { createExampleCv } from '../domain/cv/example'
 import { selectTemplateAppearance } from '../domain/cv/defaults'
 import type { CvData, CvDocument } from '../domain/cv/types'
@@ -22,19 +22,20 @@ import {
   editorSteps,
   type EditorStep,
 } from '../features/cv-editor'
+import PdfWorkspace from '../features/pdf-export'
 import {
   TemplatePicker,
   TemplateStart,
   TemplateThumbnail,
 } from '../features/template-picker'
+import { publicPagePath } from '../public/paths'
 import { templateRegistry } from '../templates/registry'
 import type { TemplateOption } from '../templates/types'
 import { DocumentActions } from './DocumentActions'
 import { useCvDocument } from './use-cv-document'
 import { LanguageProvider } from '../i18n/react'
-import { translate, type Language } from '../i18n/messages'
+import { translate } from '../i18n/messages'
 
-const PdfWorkspace = lazy(() => import('../features/pdf-export'))
 type Confirmation =
   { kind: 'example' | 'reset' } | { kind: 'restore'; document: CvDocument }
 
@@ -88,8 +89,8 @@ export default function App() {
   )
 
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true })
-  }, [step, choosingTemplate, choosingLanguage])
+    if (view === 'edit') heading.current?.focus({ preventScroll: true })
+  }, [step, choosingTemplate, choosingLanguage, view])
 
   function chooseStep(next: EditorStep) {
     setChoosingTemplate(false)
@@ -122,6 +123,45 @@ export default function App() {
     return <TemplateThumbnail template={option} compact={compact} />
   }
 
+  const previewActions = (
+    <>
+      <span
+        className={`save-status ${saveStatus === 'error' ? 'has-error' : ''}`}
+        role="status"
+      >
+        {saveStatus === 'saved' ? (
+          <Check size={14} aria-hidden="true" />
+        ) : saveStatus === 'saving' ? (
+          <LoaderCircle size={14} className="spin" aria-hidden="true" />
+        ) : (
+          <CircleHelp size={14} aria-hidden="true" />
+        )}
+        <span>
+          {t(
+            saveStatus === 'saved'
+              ? 'Saved'
+              : saveStatus === 'saving'
+                ? 'Saving...'
+                : 'Not saved',
+          )}
+        </span>
+      </span>
+      <button
+        type="button"
+        className="button button-quiet example-button"
+        aria-label={t('Load example')}
+        title={t('Load example')}
+        onClick={() => {
+          if (hasContent || blocked) setConfirmation({ kind: 'example' })
+          else loadExample()
+        }}
+      >
+        <Sparkles size={15} aria-hidden="true" />
+        <span className="example-label">{t('Load example')}</span>
+      </button>
+    </>
+  )
+
   return (
     <LanguageProvider language={language}>
       <div
@@ -136,87 +176,24 @@ export default function App() {
                 : 'Skip to editor',
           )}
         </a>
-        <header className="app-header">
-          <a className="brand" href="./" aria-label={t('Siravuno home')}>
-            <span className="brand-symbol">
-              <FileText size={21} strokeWidth={1.7} />
-            </span>
-            Siravuno
-          </a>
-          <div className="header-actions">
-            <label className="language-control">
-              <span className="sr-only">{t('Language')}</span>
-              <select
-                value={language}
-                onChange={(event) =>
-                  update({
-                    ...document,
-                    appearance: {
-                      ...document.appearance,
-                      language: event.target.value as Language,
-                    },
-                  })
-                }
-              >
-                <option value="en" lang="en">
-                  English
-                </option>
-                <option value="fr" lang="fr">
-                  Français
-                </option>
-                <option value="ar" lang="ar">
-                  العربية
-                </option>
-              </select>
-            </label>
-            <span
-              className={`save-status ${saveStatus === 'error' ? 'has-error' : ''}`}
-              role="status"
-            >
-              {choosingLanguage ? (
-                <CircleHelp size={14} />
-              ) : saveStatus === 'saved' ? (
-                <Check size={14} />
-              ) : saveStatus === 'saving' ? (
-                <LoaderCircle size={14} className="spin" />
-              ) : (
-                <CircleHelp size={14} />
-              )}
-              <span>
-                {t(
-                  choosingLanguage
-                    ? 'Not saved'
-                    : saveStatus === 'saved'
-                      ? 'Saved on this device'
-                      : saveStatus === 'saving'
-                        ? 'Saving...'
-                        : 'Not saved',
-                )}
-              </span>
-            </span>
-            <button
-              type="button"
-              className="button button-quiet example-button"
-              aria-label={t('Load example')}
-              title={t('Load example')}
-              onClick={() => {
-                if (hasContent || blocked) setConfirmation({ kind: 'example' })
-                else loadExample()
-              }}
-            >
-              <Sparkles size={15} />
-              <span className="example-label">{t('Load example')}</span>
-            </button>
-            <DocumentActions
-              document={document}
-              onBeforeNavigate={saveBeforeNavigation}
-              onRestore={(next) =>
-                setConfirmation({ kind: 'restore', document: next })
-              }
-              onReset={() => setConfirmation({ kind: 'reset' })}
-            />
-          </div>
-        </header>
+        <SiteHeader
+          homeHref={import.meta.env.BASE_URL}
+          homeLabel={t('Siravuno home')}
+          onHomeClick={(event) => {
+            if (!saveBeforeNavigation()) event.preventDefault()
+          }}
+        >
+          <LanguageDropdown
+            label={t('Language')}
+            language={language}
+            onSelect={(nextLanguage) =>
+              update({
+                ...document,
+                appearance: { ...document.appearance, language: nextLanguage },
+              })
+            }
+          />
+        </SiteHeader>
         {!choosingTemplate && !choosingLanguage && (
           <aside className="sidebar">
             <StepNavigation
@@ -272,7 +249,11 @@ export default function App() {
                 </p>
                 <a
                   className="language-gallery-link"
-                  href={`${import.meta.env.BASE_URL}${language}/templates/`}
+                  href={publicPagePath(
+                    import.meta.env.BASE_URL,
+                    language,
+                    'templates/',
+                  )}
                   onClick={(event) => {
                     if (!saveBeforeNavigation()) event.preventDefault()
                   }}
@@ -446,20 +427,21 @@ export default function App() {
                   aria-label={t('Document preview')}
                   tabIndex={0}
                 >
-                  <Suspense
-                    fallback={
-                      <div className="preview-placeholder">
-                        <LoaderCircle className="spin" size={24} />
-                        <span>{t('Loading preview...')}</span>
-                      </div>
+                  <PdfWorkspace
+                    cv={document.cv}
+                    appearance={document.appearance}
+                    template={template}
+                    actions={previewActions}
+                    trailingActions={
+                      <DocumentActions
+                        document={document}
+                        onRestore={(next) =>
+                          setConfirmation({ kind: 'restore', document: next })
+                        }
+                        onReset={() => setConfirmation({ kind: 'reset' })}
+                      />
                     }
-                  >
-                    <PdfWorkspace
-                      cv={document.cv}
-                      appearance={document.appearance}
-                      template={template}
-                    />
-                  </Suspense>
+                  />
                 </section>
               </div>
             </>
@@ -510,7 +492,11 @@ export default function App() {
             </p>
             <p>
               <a
-                href={`${import.meta.env.BASE_URL}${document.appearance.language}/privacy/`}
+                href={publicPagePath(
+                  import.meta.env.BASE_URL,
+                  language,
+                  'privacy/',
+                )}
                 onClick={(event) => {
                   if (!saveBeforeNavigation()) event.preventDefault()
                 }}

@@ -1,15 +1,17 @@
-import { ArrowRight, FileText } from 'lucide-react'
-import { helpCopy } from './help-content.ts'
-import { privacyCopy } from './privacy-content.ts'
+import { ArrowRight } from 'lucide-react'
 import { SocialMetadata } from './SocialMetadata.tsx'
 import { PublicSampleImage } from './PublicSampleImage.tsx'
+import { PublicFooter } from './PublicFooter.tsx'
+import { PublicHeader } from './PublicHeader.tsx'
+import { CatalogThumbnail } from './catalog.tsx'
+import { builderPath, homepagePath, publicPagePath } from './paths.ts'
 import {
-  languageNames,
   overviewCopy,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
 import {
+  catalogNumbers,
   galleryCopy,
   publicTemplateNumbers,
   type PublicTemplateNumber,
@@ -49,14 +51,14 @@ export function TemplatePages({
         />
         <link
           rel="canonical"
-          href={`https://siravuno.com${base}${language}/${path}`}
+          href={`https://siravuno.com${publicPagePath(base, language, path)}`}
         />
         {publicLanguages.map((alternative) => (
           <link
             key={alternative}
             rel="alternate"
             hrefLang={alternative}
-            href={`https://siravuno.com${base}${alternative}/${path}`}
+            href={`https://siravuno.com${publicPagePath(base, alternative, path)}`}
           />
         ))}
         <link rel="stylesheet" href={`${base}${language}/overview.css`} />
@@ -65,39 +67,20 @@ export function TemplatePages({
         <a className="skip-link" href="#templates">
           {common.skip}
         </a>
-        <header className="site-header">
-          <a
-            className="wordmark"
-            href={`${base}${language}/`}
-            aria-label={common.heading}
-          >
-            <FileText size={24} aria-hidden="true" />
-            <bdi>Siravuno</bdi>
-          </a>
-          <a className="builder-link" href={base}>
-            {common.builder}
-            <ArrowRight size={17} aria-hidden="true" />
-          </a>
-        </header>
-        <nav className="language-navigation" aria-label={copy.navigation}>
-          {publicLanguages.map((alternative) => (
-            <a
-              key={alternative}
-              href={`${base}${alternative}/${path}`}
-              lang={alternative}
-              dir={alternative === 'ar' ? 'rtl' : 'ltr'}
-              hrefLang={alternative}
-              aria-current={alternative === language ? 'page' : undefined}
-            >
-              {languageNames[alternative]}
-            </a>
-          ))}
-        </nav>
+        <PublicHeader
+          base={base}
+          language={language}
+          pathForLanguage={(alternative) =>
+            publicPagePath(base, alternative, path)
+          }
+        />
         <main id="templates">
           <div className="template-breadcrumb">
-            <a href={`${base}${language}/`}>{copy.overview}</a>
+            <a href={homepagePath(base, language)}>{copy.overview}</a>
             {number && (
-              <a href={`${base}${language}/templates/`}>{copy.heading}</a>
+              <a href={publicPagePath(base, language, 'templates/')}>
+                {copy.heading}
+              </a>
             )}
           </div>
           <section className="introduction" aria-labelledby="page-title">
@@ -133,29 +116,46 @@ export function TemplatePages({
             </>
           ) : (
             <section className="template-grid" aria-label={copy.heading}>
-              {publicTemplateNumbers.map((candidate) => {
-                const item = copy.templates[candidate]
+              {catalogNumbers.map((candidate) => {
+                const detail = publicTemplateNumbers.find(
+                  (number) => number === candidate,
+                )
+                const item = detail ? copy.templates[detail] : undefined
+                const label = item?.name ?? `${copy.templateLabel} ${candidate}`
                 return (
-                  <article key={candidate}>
-                    <a
-                      className="template-image-link"
-                      href={`${base}${language}/templates/${candidate}/`}
-                      aria-label={`${copy.detail}: ${item.name}`}
-                    >
-                      <PublicSampleImage
-                        base={base}
-                        language={language}
-                        number={candidate}
-                        placement="gallery"
-                        alt={item.imageAlt}
-                      />
-                    </a>
-                    <h2>
-                      <a href={`${base}${language}/templates/${candidate}/`}>
-                        {item.name}
+                  <article key={candidate} data-template-number={candidate}>
+                    <CatalogThumbnail
+                      base={base}
+                      language={language}
+                      number={candidate}
+                      sizes="(max-width: 660px) 86vw, (max-width: 960px) 43vw, 340px"
+                      alt={
+                        item?.imageAlt ?? `${copy.previewHeading} · ${label}`
+                      }
+                    />
+                    <h2>{label}</h2>
+                    {item && <p>{item.description}</p>}
+                    <div className="catalog-actions">
+                      <a
+                        className="builder-link"
+                        href={builderPath(base, candidate)}
+                        aria-label={`${copy.useTemplate}: ${label}`}
+                      >
+                        {copy.useTemplate}
                       </a>
-                    </h2>
-                    <p>{item.description}</p>
+                      {detail && (
+                        <a
+                          href={publicPagePath(
+                            base,
+                            language,
+                            `templates/${detail}/`,
+                          )}
+                          aria-label={`${copy.detail}: ${label}`}
+                        >
+                          {copy.detail}
+                        </a>
+                      )}
+                    </div>
                   </article>
                 )
               })}
@@ -165,24 +165,14 @@ export function TemplatePages({
             <p>{copy.availability}</p>
             <h2 id="export-heading">{common.exportHeading}</h2>
             <p>{common.exportNote}</p>
-            <p>{number ? copy.applyNote : copy.entryNote}</p>
-            <a
-              className="builder-link"
-              href={number ? `${base}?template=${number}` : base}
-            >
+            <p>{copy.applyNote}</p>
+            <a className="builder-link" href={builderPath(base, number)}>
               {number ? copy.useTemplate : common.builder}
               <ArrowRight size={17} aria-hidden="true" />
             </a>
           </section>
         </main>
-        <footer className="site-footer">
-          <bdi>Siravuno</bdi>
-          <a href={`${base}${language}/templates/`}>{copy.heading}</a>
-          <a href={`${base}${language}/help/`}>{helpCopy[language].heading}</a>
-          <a href={`${base}${language}/privacy/`}>
-            {privacyCopy[language].heading}
-          </a>
-        </footer>
+        <PublicFooter base={base} language={language} />
       </body>
     </html>
   )

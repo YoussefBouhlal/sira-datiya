@@ -5,7 +5,7 @@ import {
   FileText,
   LoaderCircle,
 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import type { Appearance, CvData } from '../../domain/cv/types'
 import { proficiencyLevels } from '../../domain/cv/defaults'
 import { contactLabelKeys } from '../../domain/cv/schema'
@@ -15,20 +15,27 @@ import {
   resolveSectionHeading,
   type TemplateDefinition,
 } from '../../templates/types'
-import { PdfCanvas } from './PdfCanvas'
 import { usePdfDocument } from './use-pdf-document'
 import { useTranslation } from '../../i18n/context'
+
+const PdfCanvas = lazy(() =>
+  import('./PdfCanvas').then(({ PdfCanvas }) => ({ default: PdfCanvas })),
+)
 
 export function PdfWorkspace({
   cv,
   appearance,
   template,
   downloadable = true,
+  actions,
+  trailingActions,
 }: {
   cv: CvData
   appearance: Appearance
   template: TemplateDefinition
   downloadable?: boolean
+  actions?: ReactNode
+  trailingActions?: ReactNode
 }) {
   const { t } = useTranslation()
   const heading = (
@@ -55,35 +62,41 @@ export function PdfWorkspace({
   return (
     <>
       <div className="preview-toolbar">
-        <span className="preview-label">
-          <span className="live-dot" />
-          {t('PREVIEW')}
-        </span>
-        {downloadable && (
-          <button
-            type="button"
-            className="button button-primary download-button"
-            disabled={!canDownload}
-            title={t(
-              !cv.personal.fullName.trim()
-                ? 'Add your name to download'
-                : 'Download PDF',
+        {(actions || downloadable || trailingActions) && (
+          <div className="preview-actions">
+            {actions}
+            {(downloadable || trailingActions) && (
+              <div className="preview-export-actions">
+                {downloadable && (
+                  <button
+                    type="button"
+                    className="button button-primary button-compact"
+                    disabled={!canDownload}
+                    title={t(
+                      !cv.personal.fullName.trim()
+                        ? 'Add your name to download'
+                        : 'Download PDF',
+                    )}
+                    onClick={() => {
+                      if (blob)
+                        downloadBlob(
+                          blob,
+                          documentFilename(cv.personal.fullName, 'pdf'),
+                        )
+                    }}
+                  >
+                    {loading ? (
+                      <LoaderCircle size={16} className="spin" />
+                    ) : (
+                      <ArrowDownToLine size={16} />
+                    )}
+                    <span>{t('Download PDF')}</span>
+                  </button>
+                )}
+                {trailingActions}
+              </div>
             )}
-            onClick={() => {
-              if (blob)
-                downloadBlob(
-                  blob,
-                  documentFilename(cv.personal.fullName, 'pdf'),
-                )
-            }}
-          >
-            {loading ? (
-              <LoaderCircle size={16} className="spin" />
-            ) : (
-              <ArrowDownToLine size={16} />
-            )}
-            <span>{t('Download PDF')}</span>
-          </button>
+          </div>
         )}
       </div>
       <div className="preview-stage">
@@ -96,11 +109,20 @@ export function PdfWorkspace({
           aria-busy={loading}
         >
           {blob ? (
-            <PdfCanvas
-              blob={blob}
-              page={currentPage}
-              onPageCount={setPageCount}
-            />
+            <Suspense
+              fallback={
+                <div className="preview-placeholder">
+                  <FileText size={32} strokeWidth={1} />
+                  <span>{t('Loading preview...')}</span>
+                </div>
+              }
+            >
+              <PdfCanvas
+                blob={blob}
+                page={currentPage}
+                onPageCount={setPageCount}
+              />
+            </Suspense>
           ) : (
             <div className="preview-placeholder">
               <FileText size={32} strokeWidth={1} />
