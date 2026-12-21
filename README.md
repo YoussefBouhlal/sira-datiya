@@ -71,9 +71,14 @@ image hashes without regenerating samples. See the [template guide](docs/templat
 
 ### Missing pages
 
-The build emits a script-free `404.html` for GitHub Pages with English, French,
-and Arabic recovery messages. It links to the unchanged builder and translated
-overviews without reading storage or redirecting automatically. The error document
+The build emits one `404.html` for GitHub Pages. A small script selects French
+or Arabic when the first URL segment after the base path is `fr` or `ar`.
+The page defaults to English for other paths, including retired `/en/` URLs.
+The header language picker translates the error in place without changing the
+URL. Without JavaScript the picker is hidden and the page is in English.
+Recovery links lead to the Builder and the
+matching Homepage without reading storage, changing the document language,
+or redirecting automatically. The error document
 uses `noindex`, has no canonical or language-alternative metadata, and is excluded
 from the sitemap. Development and production preview serve it for unmatched HTML
 GET/HEAD requests with HTTP 404 after normal routes and assets are resolved.
