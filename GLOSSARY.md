@@ -67,7 +67,7 @@ The workspace where a person creates, edits, and exports their own CV, distinct 
 A copy of a CV draft that a person can restore in the Builder, including on another device. A PDF export is for sharing and is not an editable backup.
 
 **Public page language**:
-The language of a public page's information and navigation, independent of the person's document language.
+The language of Siravuno's public information, navigation, and missing-page recovery, independent of the person's document language.
 
 **Initial language choice**:
 The selection of document language that precedes a person's first template selection.

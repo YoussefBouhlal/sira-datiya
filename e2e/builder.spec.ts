@@ -176,7 +176,7 @@ test('an old root template URL serves the Homepage without redirecting', async (
   await expect(page.locator('script[type="module"]')).toHaveCount(0)
 })
 
-test('custom 404 preserves status, storage and accessible recovery without scripts', async ({
+test('custom 404 follows the public page language and preserves English recovery without scripts', async ({
   browser,
   request,
   baseURL,
@@ -248,27 +248,58 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
         if (new URL(event.url()).origin !== new URL(baseURL!).origin)
           remote.push(event.url())
       })
-      expect((await page.goto('./en/privacy/deep/missing/'))?.status()).toBe(
-        404,
-      )
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        '404 Page not found',
-      )
-      await expect(page.locator('script')).toHaveCount(0)
-      await expect(
-        page.locator('link[rel="canonical"], link[rel="alternate"]'),
-      ).toHaveCount(0)
-      await expect(page.locator('section[lang="ar"]')).toHaveAttribute(
-        'dir',
-        'rtl',
-      )
-      for (const language of publicLanguages) {
+      const cases = [
+        { path: 'missing/fr/', language: 'en', heading: 'Page not found' },
+        { path: 'es/help/missing/', language: 'en', heading: 'Page not found' },
+        {
+          path: 'en/privacy/deep/missing/',
+          language: 'en',
+          heading: 'Page not found',
+        },
+        {
+          path: 'fr/help/missing/',
+          language: 'fr',
+          heading: 'Page introuvable',
+        },
+        {
+          path: 'ar/templates/999/',
+          language: 'ar',
+          heading: 'الصفحة غير موجودة',
+        },
+      ] as const
+      for (const missing of cases) {
+        const url = new URL(missing.path, baseURL).href
+        expect((await page.goto(url))?.status()).toBe(404)
+        await expect(page).toHaveURL(url)
+        const language = javaScriptEnabled ? missing.language : 'en'
+        const heading = javaScriptEnabled ? missing.heading : 'Page not found'
+        await expect(page).toHaveTitle(`404 - ${heading} | Siravuno`)
+        await expect(page.locator('html')).toHaveAttribute('lang', language)
+        await expect(page.locator('html')).toHaveAttribute(
+          'dir',
+          language === 'ar' ? 'rtl' : 'ltr',
+        )
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+          `404 ${heading}`,
+        )
+        const recovery = page.locator('main > :not([hidden])')
+        await expect(recovery).toHaveCount(1)
+        await expect(recovery.locator('.builder-link')).toBeVisible()
+        await expect(recovery.locator('.builder-link')).toHaveAttribute(
+          'href',
+          `${base}builder/`,
+        )
+        await expect(recovery.locator('.not-found-overview')).toHaveAttribute(
+          'href',
+          homepagePath(base, language),
+        )
+        await expect(page.locator('header.app-header .brand')).toHaveAttribute(
+          'href',
+          homepagePath(base, language),
+        )
         await expect(
-          page.locator(`section[lang="${language}"] .builder-link`),
-        ).toHaveAttribute('href', `${base}builder/`)
-        await expect(
-          page.locator(`section[lang="${language}"] .not-found-overview`),
-        ).toHaveAttribute('href', homepagePath(base, language))
+          page.locator('link[rel="canonical"], link[rel="alternate"]'),
+        ).toHaveCount(0)
       }
       if (javaScriptEnabled) {
         await page.evaluate(() => document.fonts.ready)
@@ -296,7 +327,7 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
         await page.keyboard.press('Enter')
         await page.keyboard.press('Tab')
         await expect(
-          page.locator('section[lang="en"] .builder-link'),
+          page.locator('main > :not([hidden]) .builder-link'),
         ).toBeFocused()
         expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
           'siravuno.cv.v1': 'PRIVATE-404-SENTINEL',
@@ -306,12 +337,52 @@ test('custom 404 preserves status, storage and accessible recovery without scrip
       expect(errors).toEqual([])
       expect(remote).toEqual([])
       expect(failedAssets).toEqual([])
-      await page.locator('section[lang="fr"] .not-found-overview').click()
-      await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+      const recoveryLanguage = javaScriptEnabled ? 'ar' : 'en'
+      await page.locator('main > :not([hidden]) .not-found-overview').click()
+      await expect(page).toHaveURL(
+        new URL(homepagePath(base, recoveryLanguage), baseURL).href,
+      )
     } finally {
       await context.close()
     }
   }
+})
+
+test('custom 404 language picker translates the error without navigating', async ({
+  page,
+  baseURL,
+}) => {
+  const url = new URL('missing/deep/?test=404#recovery', baseURL).href
+  expect((await page.goto(url))?.status()).toBe(404)
+  const header = page.getByRole('banner')
+  const picker = header.locator('.language-control')
+  const trigger = picker.locator('summary')
+  const languages = [
+    ['fr', 'Français', 'Page introuvable', 'ltr'],
+    ['ar', 'العربية', 'الصفحة غير موجودة', 'rtl'],
+    ['en', 'English', 'Page not found', 'ltr'],
+  ] as const
+  for (const [language, label, heading, direction] of languages) {
+    await trigger.click()
+    await picker
+      .getByRole('button', { name: label, exact: true })
+      .press('Enter')
+    await expect(page).toHaveURL(url)
+    await expect(page).toHaveTitle(`404 - ${heading} | Siravuno`)
+    await expect(page.locator('html')).toHaveAttribute('lang', language)
+    await expect(page.locator('html')).toHaveAttribute('dir', direction)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      `404 ${heading}`,
+    )
+    await expect(trigger).toHaveText(new RegExp(label))
+    await expect(picker).not.toHaveAttribute('open')
+    await expect(trigger).toBeFocused()
+  }
+  await trigger.press('Enter')
+  const french = picker.getByRole('button', { name: 'Français' })
+  await french.press('Escape')
+  await expect(picker).not.toHaveAttribute('open')
+  await expect(trigger).toBeFocused()
 })
 
 test('public social metadata matches every static page and serves its fictional image', async ({

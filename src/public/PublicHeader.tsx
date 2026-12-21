@@ -10,7 +10,7 @@ export function PublicHeader({
 }: {
   base: string
   language?: PublicLanguage
-  pathForLanguage: (alternative: PublicLanguage) => string
+  pathForLanguage?: (alternative: PublicLanguage) => string
 }) {
   const copy = overviewCopy[language ?? 'en']
 
@@ -20,6 +20,7 @@ export function PublicHeader({
         label={copy.navigation}
         language={language}
         hrefFor={pathForLanguage}
+        hidden={!pathForLanguage}
       />
       <a
         className="button button-primary button-compact"

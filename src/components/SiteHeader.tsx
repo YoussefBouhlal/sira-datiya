@@ -50,18 +50,21 @@ export function LanguageDropdown({
   language,
   hrefFor,
   onSelect,
+  hidden,
 }: {
   label: string
   language?: HeaderLanguage
+  hidden?: boolean
 } & (
   | { hrefFor: (language: HeaderLanguage) => string; onSelect?: never }
-  | { onSelect: (language: HeaderLanguage) => void; hrefFor?: never }
+  | { onSelect?: (language: HeaderLanguage) => void; hrefFor?: never }
 )) {
   const Options = hrefFor ? 'nav' : 'div'
 
   return (
     <details
       className="language-control"
+      hidden={hidden}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && event.currentTarget.open) {
           event.preventDefault()
@@ -106,7 +109,7 @@ export function LanguageDropdown({
               onClick={(event) => {
                 const menu = event.currentTarget.closest('details')
                 if (menu) closeLanguageDropdown(menu)
-                if (alternative !== language) onSelect(alternative)
+                if (alternative !== language) onSelect?.(alternative)
               }}
             >
               <bdi>{languageNames[alternative]}</bdi>

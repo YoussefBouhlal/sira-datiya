@@ -12,25 +12,8 @@
   margin-top: 12px;
   font-size: 28px;
 }
-.not-found-languages {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 32px;
-  margin-top: 40px;
-}
-.not-found-languages section {
-  min-width: 0;
-  padding-top: 20px;
-  border-top: 1px solid #cbd5ce;
-}
-.not-found-languages h2 {
-  font-size: 22px;
-}
-.not-found-languages p {
+.not-found p {
   line-height: 1.7;
-}
-.not-found-languages [lang='ar'] {
-  font-family: Amiri, serif;
 }
 .not-found-overview {
   display: block;
