@@ -26,7 +26,7 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
     arabicSample: {
       alt: 'First page of a fictional Arabic CV using Siravuno template 001',
       caption: 'Fictional Arabic sample, first A4 page. Not your saved CV.',
-      link: 'View Arabic template 001 and its limitations',
+      link: 'Browse Arabic CV templates',
     },
     sections: [
       {
@@ -100,7 +100,7 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
       alt: 'Première page d’un CV fictif en arabe avec le modèle 001 de Siravuno',
       caption:
         'Exemple fictif en arabe, première page A4. Ce n’est pas votre CV enregistré.',
-      link: 'Voir le modèle 001 en arabe et ses limites',
+      link: 'Voir les modèles de CV en arabe',
     },
     sections: [
       {
@@ -172,7 +172,7 @@ export const helpCopy: Record<PublicLanguage, HelpCopy> = {
     arabicSample: {
       alt: 'الصفحة الأولى من سيرة ذاتية عربية خيالية باستخدام قالب Siravuno رقم 001',
       caption: 'مثال عربي خيالي، الصفحة الأولى بحجم A4. ليس سيرتك المحفوظة.',
-      link: 'اعرض القالب 001 بالعربية وحدوده',
+      link: 'تصفح قوالب السيرة الذاتية بالعربية',
     },
     sections: [
       {

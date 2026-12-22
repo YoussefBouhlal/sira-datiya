@@ -7,11 +7,7 @@ import { TemplatePages } from './TemplatePages.tsx'
 import { Help } from './Help.tsx'
 import { NotFound } from './NotFound.tsx'
 import { publicLanguages, type PublicLanguage } from './content.ts'
-import {
-  publicPagePaths,
-  publicTemplateNumbers,
-  selectShowcaseNumbers,
-} from './template-content.ts'
+import { publicPagePaths, selectShowcaseNumbers } from './template-content.ts'
 import { publicPagePath } from './paths.ts'
 
 export function publicOverview(base: string): Plugin {
@@ -33,10 +29,6 @@ export function publicOverview(base: string): Plugin {
       path: publicPagePath('', language, 'privacy/'),
       element: createElement(Help, { base, language, page: 'privacy' }),
     },
-    ...publicTemplateNumbers.map((number) => ({
-      path: publicPagePath('', language, `templates/${number}/`),
-      element: createElement(TemplatePages, { base, language, number }),
-    })),
   ])
   const html = (element: ReactElement) =>
     `<!doctype html>${renderToStaticMarkup(element)}`

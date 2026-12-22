@@ -31,8 +31,8 @@ Builder** goes to `/builder/` without changing the document language. The
 Builder's brand link saves pending edits before leaving.
 The full gallery at `/templates/` shows every registered template.
 **Use this template** opens the Builder with the selected layout, keeping CV
-content and document language. Templates `001`, `003`, and `005` also have
-localized detail pages, such as `/templates/003/`.
+content and document language. Standalone detail pages for templates `001`, `003`,
+and `005` are retired in all three languages and return 404 without redirects.
 English public pages have no language prefix; the French and Arabic versions use
 `/fr/` and `/ar/`. Retired `/en/` page URLs return 404 without redirects.
 Help pages (`/help/` in English) explain autosave limits, editable JSON backups,
@@ -50,7 +50,7 @@ settings and deployed behavior still need verification; the technical disclosure
 is not a legal-compliance claim. Public product-update history remains pending
 confirmed release dates. Candidate-template entry remains unimplemented.
 
-The build generates twenty-one public pages, self-canonicals, reciprocal language
+The build generates twelve public pages, self-canonicals, reciprocal language
 alternatives, and their sitemap entries. Vite's multi-page mode
 preserves 404 responses for unknown paths locally; verify production hosting
 separately. Regenerate the nine committed fictional template images after relevant

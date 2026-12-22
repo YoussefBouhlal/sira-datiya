@@ -11,13 +11,7 @@ export function selectShowcaseNumbers() {
 
 export const publicTemplateNumbers = ['001', '003', '005'] as const
 export type PublicTemplateNumber = (typeof publicTemplateNumbers)[number]
-export const publicPagePaths = [
-  '',
-  'help/',
-  'privacy/',
-  'templates/',
-  ...publicTemplateNumbers.map((number) => `templates/${number}/`),
-]
+export const publicPagePaths = ['', 'help/', 'privacy/', 'templates/']
 
 type TemplateCopy = {
   name: string

@@ -3,8 +3,6 @@ import type { PublicTemplateNumber } from './template-content.ts'
 
 const sizes = {
   help: '(max-width: 400px) calc(100vw - 76px), 290px',
-  detail:
-    '(max-width: 640px) 270px, (max-width: 660px) calc(100vw - 40px), 620px',
   gallery:
     '(max-width: 456px) calc(100vw - 74px), (max-width: 640px) 382px, (max-width: 1116px) calc(33.333vw - 71.333px), 301px',
 }
