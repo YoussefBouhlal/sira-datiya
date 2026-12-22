@@ -33,6 +33,7 @@ type GalleryCopy = {
   previewHeading: string
   entryNote: string
   useTemplate: string
+  closePreview: string
   applyNote: string
   availability: string
   templates: Record<PublicTemplateNumber, TemplateCopy>
@@ -40,7 +41,7 @@ type GalleryCopy = {
 
 export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
   en: {
-    heading: 'Siravuno CV templates',
+    heading: 'CV templates',
     description:
       'Browse the full catalog of Siravuno CV templates. Compare fictional previews and choose a layout for your CV.',
     overview: 'Home',
@@ -51,6 +52,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     limitationHeading: 'What to consider',
     previewHeading: 'Fictional PDF preview',
     useTemplate: 'Use this template',
+    closePreview: 'Close preview',
     applyNote:
       'Applying this template keeps your CV content and document language. Switching templates resets custom colors, but keeps other appearance settings. The fictional example is not loaded.',
     entryNote:
@@ -91,7 +93,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     },
   },
   fr: {
-    heading: 'Modèles de CV Siravuno',
+    heading: 'Modèles de CV',
     description:
       'Parcourez le catalogue complet des modèles de CV Siravuno. Comparez des exemples fictifs et choisissez une présentation pour votre CV.',
     overview: 'Accueil',
@@ -102,6 +104,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     limitationHeading: 'Points à vérifier',
     previewHeading: 'Aperçu PDF fictif',
     useTemplate: 'Utiliser ce modèle',
+    closePreview: 'Fermer l’aperçu',
     applyNote:
       'Appliquer ce modèle conserve le contenu du CV et la langue du document. Changer de modèle réinitialise les couleurs personnalisées, mais conserve les autres réglages de présentation. L’exemple fictif n’est pas chargé.',
     entryNote:
@@ -142,7 +145,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     },
   },
   ar: {
-    heading: 'قوالب السيرة الذاتية من Siravuno',
+    heading: 'قوالب السيرة الذاتية',
     description:
       'تصفّح جميع قوالب السيرة الذاتية من Siravuno. قارن النماذج الخيالية واختر التصميم المناسب لسيرتك الذاتية.',
     overview: 'الرئيسية',
@@ -153,6 +156,7 @@ export const galleryCopy: Record<PublicLanguage, GalleryCopy> = {
     limitationHeading: 'ما ينبغي مراجعته',
     previewHeading: 'معاينة PDF خيالية',
     useTemplate: 'استخدم هذا القالب',
+    closePreview: 'إغلاق المعاينة',
     applyNote:
       'يحافظ تطبيق هذا القالب على محتوى سيرتك ولغة المستند. يزيل تغيير القالب الألوان المخصصة مع الاحتفاظ بإعدادات المظهر الأخرى. لا يتم تحميل المثال الخيالي.',
     entryNote:
