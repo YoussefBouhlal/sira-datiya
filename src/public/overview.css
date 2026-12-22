@@ -592,8 +592,7 @@ figcaption {
   margin-top: 18px;
 }
 .template-breadcrumb,
-.template-grid,
-.template-guidance {
+.template-grid {
   width: min(1080px, calc(100% - 36px));
   margin-inline: auto;
 }
@@ -635,21 +634,9 @@ figcaption {
   font-size: 26px;
   margin-top: 22px;
 }
-.template-grid p,
-.template-guidance p {
+.template-grid p {
   color: var(--muted);
   font-size: 15px;
-}
-.template-guidance {
-  max-width: 760px;
-  padding-top: 40px;
-}
-.template-guidance h2:not(:first-child) {
-  margin-top: 32px;
-}
-.template-detail-stage img {
-  width: min(100%, 620px);
-  height: auto;
 }
 .help-contents,
 .help-sections {
@@ -696,9 +683,6 @@ figcaption {
   .template-grid {
     grid-template-columns: 1fr;
     max-width: 420px;
-  }
-  .template-detail-stage img {
-    width: 100%;
   }
   .introduction,
   .facts,

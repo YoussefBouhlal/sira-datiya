@@ -85,7 +85,7 @@ A handpicked selection of template samples on the Homepage that introduces the f
 A template highlighted for consideration but not yet confirmed as the CV's chosen appearance.
 
 **Public template entry**:
-An explicit choice to use a template from a public gallery or detail page, applying its presentation to the person's CV without replacing their content or changing their document language. Browsing a sample is not a public template entry.
+An explicit choice to use a template from the public template gallery, applying its presentation to the person's CV without replacing their content or changing their document language. Browsing a sample is not a public template entry.
 
 **Template sample**:
 A representation of a template populated with fictional CV content, separate from the person's own CV.

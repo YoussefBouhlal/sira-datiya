@@ -71,10 +71,12 @@ Each template and feature exposes one public entry. Internal files use direct re
 Agreed November 27, 2026, for step 1 of the
 [SEO and GEO implementation order](seo-geo-todo.md#recommended-implementation-order).
 The original `/en/`, `/fr/`, and `/ar/` overviews, translated template galleries, and
-detail pages for templates 001, 003, and 005, and translated help pages are
+detail pages for templates 001, 003, and 005, and translated help pages were
 implemented, along with translated technical privacy pages; live public-page
 checks passed November 28, 2026. Public template entry is implemented locally;
 its deployment verification remains pending.
+On December 22, 2026, the standalone detail pages were retired in all three
+languages. The galleries and all Builder templates remain available.
 The [Homepage and Builder decision](adr/0001-separate-homepage-and-builder.md)
 supersedes the original choice to keep the Builder at `/`.
 
@@ -108,8 +110,9 @@ has been designated. The builder is not a public language equivalent.
 `src/public/template-content.ts` reads the registry-generated thumbnail manifest
 for the full public catalog and defines the eight showcase templates shared by all
 Homepage languages. Public code does not import the template registry or PDF
-renderers directly. Gallery routes use `/<language>/templates/`; the three
-existing detail routes use `/<language>/templates/<number>/`.
+renderers directly. Gallery routes use `/templates/`, `/fr/templates/`, and
+`/ar/templates/`. Retired detail routes for 001, 003, and 005 return 404 without
+redirects and are excluded from the sitemap.
 `src/public/Help.tsx` renders `/<language>/help/` using independent translated
 content in `src/public/help-content.ts`. Help covers storage limits, JSON
 backup/restore, PDF review, document language, and recovery without mounting the
@@ -118,7 +121,7 @@ The same renderer accepts `page: 'privacy'` for `/<language>/privacy/`, with
 independent translated disclosures in `src/public/privacy-content.ts`. Privacy
 describes the actual analytics boundary, local deletion, and outstanding owner
 details without promising legal compliance or third-party isolation.
-`src/public/build.ts` emits all twenty-one pages and a sitemap containing only those public URLs.
+`src/public/build.ts` emits all twelve pages and a sitemap containing only those public URLs.
 The same assets are served in development. Vite uses multi-page mode, not an SPA
 fallback, so unknown paths return 404 in development and production preview.
 Production hosting must be checked separately. Arabic HTML is RTL and uses the
@@ -150,7 +153,7 @@ Failed or blocked saves cancel navigation and preserve the in-memory draft;
 untouched first visits leave without creating a draft or language preference.
 Generic public links return to the unchanged builder without language or template
 parameters. They never change a saved document's appearance or language. The
-explicit **Use this template** action in a gallery or detail page is the only
+explicit **Use this template** action in the gallery is the only
 public action that requests an appearance change.
 
 `npm run generate:public-preview` regenerates the committed English, French, and
@@ -162,9 +165,8 @@ No PDF engine is shipped with the public page.
 Public sample images share base-aware responsive delivery at 480px, 900px, and
 1240px in WebP format, with layout-specific `sizes` and intrinsic dimensions.
 The existing 900px PNGs are retained for social metadata. The generator's
-`--responsive-only` option leaves those PNGs untouched. Overview/detail samples
-and the first gallery sample are eager; other gallery samples use native lazy
-loading, including immediate eligibility when visible in the desktop grid.
+`--responsive-only` option leaves those PNGs untouched. Homepage showcase and
+gallery thumbnails use native lazy loading. Help samples also remain lazy-loaded.
 
 Public rendering and any browser enhancement must not mount `App` or
 `useCvDocument`, initialize document storage, read or write private drafts or saved
@@ -187,10 +189,11 @@ Public page language and document language are separate concepts:
 
 ### Non-destructive template entry
 
-Agreed November 28, 2026: the explicit Use this template action on each translated
-template-detail page directly applies the chosen template in the builder. This
+Agreed November 28, 2026, and retained through gallery-only entry on December 22,
+2026: the explicit Use this template action on each translated gallery card
+directly applies the chosen template in the builder. This
 supersedes the earlier proposal-only rule: clicking the action is confirmation;
-there is no second Apply dialog. Public gallery cards still open detail pages,
+there is no second Apply dialog. Public gallery cards link directly to the Builder,
 and generic Open CV builder links remain parameter-free. Public rendering never
 reads or writes a draft or runs executable scripts. Each public overview permits
 one inline, non-executable JSON-LD block describing the same Siravuno application
@@ -255,10 +258,10 @@ The pilot has focused unit, architecture, and desktop/mobile browser checks that
 - Verify all three public languages without JavaScript, crawlable language links,
   reciprocal alternatives and sitemap consistency, RTL typography, narrow layouts,
   and return to an unchanged saved Arabic document from any public language.
-- Verify all translated gallery/detail routes, matching local preview images,
+- Verify all translated gallery routes, matching local preview images,
   page-specific metadata, language links, nested unknown-route 404s, and accessible
   layouts at 1440, 390, and 320 pixels. Pending edits and existing appearance survive
-  gallery/detail navigation and return to the builder; a fresh detail-page visitor
+  gallery navigation and return to the builder; a fresh gallery visitor
   still makes an explicit document-language choice.
 - Verify all three help routes without JavaScript, their contents links, reciprocal
   language alternatives, sitemap entries, storage isolation, accessible narrow

@@ -110,9 +110,9 @@ describe('public help pages', () => {
               )
               expect(
                 sample
-                  ?.querySelector('a[href$="ar/templates/001/"]')
+                  ?.querySelector('a[href$="ar/templates/"]')
                   ?.getAttribute('href'),
-              ).toBe(`${base}ar/templates/001/`)
+              ).toBe(`${base}ar/templates/`)
               expect(sample?.querySelector('a[href="#pdf"]')).not.toBeNull()
               const saving = parsed.getElementById('saving')?.parentElement
               expect(

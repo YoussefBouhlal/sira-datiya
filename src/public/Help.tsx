@@ -123,7 +123,7 @@ export function Help({
                     <figure className="help-sample">
                       <a
                         className="sample-stage"
-                        href={`${base}ar/templates/001/`}
+                        href={publicPagePath(base, 'ar', 'templates/')}
                         hrefLang="ar"
                       >
                         <PublicSampleImage
@@ -138,7 +138,10 @@ export function Help({
                       </figcaption>
                     </figure>
                     <p>
-                      <a href={`${base}ar/templates/001/`} hrefLang="ar">
+                      <a
+                        href={publicPagePath(base, 'ar', 'templates/')}
+                        hrefLang="ar"
+                      >
                         {helpCopy[language].arabicSample.link}
                       </a>
                     </p>

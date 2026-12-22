@@ -23,11 +23,7 @@ import {
   publicLanguages,
   type PublicLanguage,
 } from '../src/public/content'
-import {
-  galleryCopy,
-  publicPagePaths,
-  publicTemplateNumbers,
-} from '../src/public/template-content'
+import { galleryCopy, publicPagePaths } from '../src/public/template-content'
 import { homepagePath } from '../src/public/paths'
 import { helpCopy } from '../src/public/help-content'
 import { privacyCopy } from '../src/public/privacy-content'
@@ -163,6 +159,8 @@ test('public crawler policy allows all crawlers and references the canonical sit
   expect(
     Array.from(document.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]),
   ).toEqual(expected)
+  expect(expected).toHaveLength(12)
+  expect(document).not.toMatch(/templates\/(001|003|005)\//)
 })
 
 test('an old root template URL serves the Homepage without redirecting', async ({
@@ -185,6 +183,13 @@ test('custom 404 follows the public page language and preserves English recovery
   for (const path of [
     'missing/',
     ...publicPagePaths.map((path) => `en/${path}`),
+    ...['', 'fr/', 'ar/'].flatMap((prefix) =>
+      ['001', '003', '005'].flatMap((number) => [
+        `${prefix}templates/${number}/`,
+        `${prefix}templates/${number}`,
+        `${prefix}templates/${number}/index.html`,
+      ]),
+    ),
     'ar/templates/999/',
     'fr/help/missing/',
   ]) {
@@ -423,10 +428,7 @@ test('public social metadata matches every static page and serves its fictional 
           'content',
           canonical!,
         )
-        const number = publicTemplateNumbers.find(
-          (candidate) => path === `templates/${candidate}/`,
-        )
-        const imageUrl = `https://siravuno.com${new URL(baseURL!).pathname}public-preview/${previewFilename(language, number)}`
+        const imageUrl = `https://siravuno.com${new URL(baseURL!).pathname}public-preview/${previewFilename(language)}`
         await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
           'content',
           imageUrl,
@@ -868,7 +870,7 @@ for (const language of publicLanguages) {
           )
           await expect(
             cards.locator('.catalog-actions a:not(.builder-link)'),
-          ).toHaveCount(3)
+          ).toHaveCount(0)
         }
         for (const image of await page
           .locator(
@@ -923,7 +925,7 @@ for (const language of publicLanguages) {
             )
             await expect(sample.locator('a')).toHaveAttribute(
               'href',
-              `${base}ar/templates/001/`,
+              `${base}ar/templates/`,
             )
             await expect(sample.locator('a')).toHaveAttribute('hreflang', 'ar')
             await expect(
@@ -943,9 +945,7 @@ for (const language of publicLanguages) {
                 }),
               ).toHaveAttribute('href', `#${target}`)
             await sample.locator('a').click()
-            await expect(page).toHaveURL(
-              new URL('ar/templates/001/', baseURL).href,
-            )
+            await expect(page).toHaveURL(new URL('ar/templates/', baseURL).href)
             await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
           } else {
             await expect(page.locator('.help-sample')).toHaveCount(0)
@@ -1081,12 +1081,7 @@ for (const language of publicLanguages) {
       page.on('request', (request) => {
         if (request.resourceType() === 'image') requested.push(request.url())
       })
-      for (const path of [
-        '',
-        'templates/',
-        'templates/003/',
-        'templates/005/',
-      ]) {
+      for (const path of ['', 'templates/']) {
         const gate = new Promise<void>((resolve) => {
           releaseImages = resolve
         })
@@ -1193,32 +1188,6 @@ for (const language of publicLanguages) {
             ),
           )
         }
-        if (path === 'templates/003/' || path === 'templates/005/') {
-          const image = images.first()
-          const number = path.split('/')[1]
-          await image.screenshot({
-            path: testInfo.outputPath(`${number}-responsive.png`),
-          })
-          await image.evaluate((element: HTMLImageElement) => {
-            element.parentElement?.querySelector('source')?.remove()
-            element.removeAttribute('srcset')
-            element.removeAttribute('sizes')
-            element.src = element.src.replace(/-900\.webp$/, '.png')
-          })
-          await expect
-            .poll(() =>
-              image.evaluate(
-                (element: HTMLImageElement) =>
-                  element.complete &&
-                  element.naturalWidth > 0 &&
-                  element.currentSrc.endsWith('.png'),
-              ),
-            )
-            .toBe(true)
-          await image.screenshot({
-            path: testInfo.outputPath(`${number}-original.png`),
-          })
-        }
         await context.unrouteAll({ behavior: 'wait' })
       }
     } finally {
@@ -1299,23 +1268,18 @@ for (const language of publicLanguages) {
       .locator('#showcase')
       .getByRole('link', { name: galleryLink, exact: true })
       .click()
-    for (const number of publicTemplateNumbers) {
-      await page
-        .locator(
-          `[data-template-number="${number}"] .catalog-actions a:not(.builder-link)`,
-        )
-        .click()
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        galleryCopy[language].templates[number].name,
-      )
-      expect(
-        await page.evaluate(
-          (key) => JSON.parse(localStorage.getItem(key)!),
-          storageKey,
-        ),
-      ).toEqual(expected)
-      if (number !== '005') await page.goBack()
-    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      galleryCopy[language].heading,
+    )
+    await expect(
+      page.locator('.catalog-actions a:not(.builder-link)'),
+    ).toHaveCount(0)
+    expect(
+      await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!),
+        storageKey,
+      ),
+    ).toEqual(expected)
     const footer = page.getByRole('contentinfo')
     await footer
       .getByRole('link', { name: supportLinks.help, exact: true })
@@ -1388,10 +1352,11 @@ for (const language of publicLanguages) {
       },
       { key: storageKey, value: JSON.stringify({ version: 2, ...document }) },
     )
-    await page.goto(expectedPublicPath('./', language, 'templates/003/'))
+    await page.goto(expectedPublicPath('./', language, 'templates/'))
     await page
+      .locator('[data-template-number="003"]')
       .getByRole('link', {
-        name: galleryCopy[language].useTemplate,
+        name: `${galleryCopy[language].useTemplate}: ${galleryCopy[language].templates['003'].name}`,
         exact: true,
       })
       .click()
@@ -1418,7 +1383,7 @@ for (const language of publicLanguages) {
       .toEqual(expected)
     await page.goBack()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      galleryCopy[language].templates['003'].name,
+      galleryCopy[language].heading,
     )
     await page.goForward()
     await expect(
@@ -1440,10 +1405,8 @@ for (const language of publicLanguages) {
 test('public direct template entry waits for language and skips template selection for a fresh visitor', async ({
   page,
 }) => {
-  await page.goto('./ar/templates/005/')
-  await page
-    .getByRole('link', { name: galleryCopy.ar.useTemplate, exact: true })
-    .click()
+  await page.goto('./ar/templates/')
+  await page.locator('[data-template-number="005"] .builder-link').click()
   await expect(
     page.getByRole('button', { name: 'Français', exact: true }),
   ).toBeVisible()
@@ -1492,10 +1455,8 @@ for (const failure of ['unreadable', 'quota'] as const) {
       },
       { key: storageKey, value: saved, failure },
     )
-    await page.goto('./templates/001/')
-    await page
-      .getByRole('link', { name: galleryCopy.en.useTemplate, exact: true })
-      .click()
+    await page.goto('./templates/')
+    await page.locator('[data-template-number="001"] .builder-link').click()
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
       failure === 'quota' ? document.cv.personal.fullName : '',
