@@ -90,6 +90,9 @@ An explicit choice to use a template from the public template gallery, applying 
 **Template sample**:
 A representation of a template populated with fictional CV content, separate from the person's own CV.
 
+**Template preview**:
+An enlarged view of a template sample for inspection before choosing it. Viewing a template preview does not apply the template to a person's CV.
+
 **Template thumbnail**:
 A small representation of a template sample.
 

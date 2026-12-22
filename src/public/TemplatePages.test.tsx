@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { TemplatePages } from './TemplatePages'
-import { overviewCopy, publicLanguages } from './content'
+import { publicLanguages } from './content'
 import { galleryCopy } from './template-content'
 import { templateRegistry } from '../templates/registry'
 
@@ -59,7 +59,12 @@ describe('public template pages', () => {
                 `${base}${alternative === 'en' ? '' : `${alternative}/`}${path}`,
             ),
           )
-          expect(parsed.querySelector('script')).toBeNull()
+          expect(parsed.querySelector('script')?.getAttribute('src')).toBe(
+            `${base}template-preview.js`,
+          )
+          expect(parsed.querySelector('script')?.hasAttribute('defer')).toBe(
+            true,
+          )
           expect(
             parsed
               .querySelector('link[rel="stylesheet"]')
@@ -72,20 +77,29 @@ describe('public template pages', () => {
               )
               ?.getAttribute('href'),
           ).toBe(`${base}builder/`)
-          const action = parsed.querySelector('.export-section .builder-link')
-          expect(action?.getAttribute('href')).toBe(`${base}builder/`)
-          expect(parsed.querySelector('main')?.textContent).toContain(
-            galleryCopy[language].applyNote,
-          )
+          expect(parsed.querySelector('.export-section')).toBeNull()
+          expect(parsed.querySelector('.template-breadcrumb')).toBeNull()
+          expect(parsed.querySelector('.template-grid p')).toBeNull()
           expect(
-            Array.from(parsed.querySelectorAll('.export-section p')).map(
-              (paragraph) => paragraph.textContent,
-            ),
-          ).toContain(overviewCopy[language].exportNote)
+            parsed
+              .querySelector('.template-grid')
+              ?.classList.contains('showcase-grid'),
+          ).toBe(true)
+          expect(
+            parsed
+              .querySelector('[data-template-close]')
+              ?.getAttribute('aria-label'),
+          ).toBe(galleryCopy[language].closePreview)
+          expect(parsed.querySelector('[data-template-use]')?.textContent).toBe(
+            galleryCopy[language].useTemplate,
+          )
+          expect(parsed.querySelector('dialog')?.hasAttribute('open')).toBe(
+            false,
+          )
           const numbers = templateRegistry.templates.map(({ name }) => name)
           expect(
             Array.from(
-              parsed.querySelectorAll('.catalog-actions .builder-link'),
+              parsed.querySelectorAll('[data-template-preview]'),
               (link) => link.getAttribute('href'),
             ),
           ).toEqual(
