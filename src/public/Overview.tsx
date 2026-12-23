@@ -1,11 +1,11 @@
 import { ArrowRight, ChevronDown } from 'lucide-react'
-import { CatalogThumbnail } from './catalog.tsx'
+import { CatalogThumbnail, TemplatePreview } from './catalog.tsx'
 import {
   overviewCopy,
   publicLanguages,
   type PublicLanguage,
 } from './content.ts'
-import { galleryCopy } from './template-content.ts'
+import { galleryCopy, publicTemplateNumbers } from './template-content.ts'
 import { builderPath, homepagePath, publicPagePath } from './paths.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
 import { PublicFooter } from './PublicFooter.tsx'
@@ -220,20 +220,36 @@ export function Overview({
           >
             <h2 id="showcase-heading">{home.showcase}</h2>
             <ul className="showcase-grid">
-              {showcase.map((number) => (
-                <li key={number} data-template-number={number}>
-                  <CatalogThumbnail
-                    base={base}
-                    language={language}
-                    number={number}
-                    sizes="(max-width: 640px) calc(50vw - 26px), (max-width: 880px) calc(50vw - 38px), (max-width: 1176px) calc(25vw - 28px), 266px"
-                    alt={`${home.sample} · ${gallery.templateLabel} ${number}`}
-                  />
-                  <span>
-                    {gallery.templateLabel} <bdi>{number}</bdi>
-                  </span>
-                </li>
-              ))}
+              {showcase.map((number) => {
+                const sample = publicTemplateNumbers.find(
+                  (candidate) => candidate === number,
+                )
+                const label = sample
+                  ? gallery.templates[sample].name
+                  : `${gallery.templateLabel} ${number}`
+                return (
+                  <li key={number} data-template-number={number}>
+                    <a
+                      className="template-card"
+                      href={builderPath(base, number)}
+                      aria-label={`${gallery.useTemplate}: ${label}`}
+                      data-template-preview
+                      data-template-label={label}
+                    >
+                      <CatalogThumbnail
+                        base={base}
+                        language={language}
+                        number={number}
+                        sizes="(max-width: 640px) calc(50vw - 26px), (max-width: 880px) calc(50vw - 38px), (max-width: 1176px) calc(25vw - 28px), 266px"
+                        alt={`${home.sample} · ${gallery.templateLabel} ${number}`}
+                      />
+                      <span>
+                        {gallery.templateLabel} <bdi>{number}</bdi>
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
             <a className="button button-primary home-primary" href={templates}>
               {home.all} <ArrowRight size={17} aria-hidden="true" />
@@ -256,8 +272,10 @@ export function Overview({
               ))}
             </div>
           </section>
+          <TemplatePreview base={base} language={language} />
         </main>
         <PublicFooter base={base} language={language} />
+        <script src={`${base}template-preview.js`} defer />
       </body>
     </html>
   )

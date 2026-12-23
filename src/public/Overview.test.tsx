@@ -2,7 +2,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { Overview } from './Overview'
-import { catalogNumbers, selectShowcaseNumbers } from './template-content'
+import {
+  catalogNumbers,
+  galleryCopy,
+  selectShowcaseNumbers,
+} from './template-content'
 import { overviewCopy, productContactEmail, publicLanguages } from './content'
 
 describe('public Homepage', () => {
@@ -97,9 +101,29 @@ describe('public Homepage', () => {
               link.getAttribute('href'),
             ),
           ).toEqual([`${base}builder/`])
-          expect(page.querySelector('.showcase-grid a')).toBeNull()
+          const cards = page.querySelectorAll('[data-template-preview]')
+          expect(cards).toHaveLength(8)
+          cards.forEach((card, index) => {
+            expect(card.getAttribute('href')).toBe(
+              `${base}builder/?template=${showcase[index]}`,
+            )
+            expect(card.getAttribute('data-template-label')).toBeTruthy()
+            expect(card.getAttribute('aria-label')).toContain(
+              galleryCopy[language].useTemplate,
+            )
+          })
+          const dialog = page.querySelector('dialog.template-preview')!
+          expect(dialog.hasAttribute('open')).toBe(false)
           expect(
-            page.querySelector('.home-showcase a')?.getAttribute('href'),
+            dialog
+              .querySelector('[data-template-close]')
+              ?.getAttribute('aria-label'),
+          ).toBe(galleryCopy[language].closePreview)
+          expect(dialog.querySelector('[data-template-use]')?.textContent).toBe(
+            galleryCopy[language].useTemplate,
+          )
+          expect(
+            page.querySelector('.home-showcase > a')?.getAttribute('href'),
           ).toBe(`${localizedBase}templates/`)
           expect(
             Array.from(
@@ -161,9 +185,14 @@ describe('public Homepage', () => {
           ).toBe(
             `© ${new Date().getUTCFullYear()} Siravuno. ${rights[language]}`,
           )
-          expect(
-            page.querySelectorAll('script:not([type="application/ld+json"])'),
-          ).toHaveLength(0)
+          const scripts = page.querySelectorAll(
+            'script:not([type="application/ld+json"])',
+          )
+          expect(scripts).toHaveLength(1)
+          expect(scripts[0]?.getAttribute('src')).toBe(
+            `${base}template-preview.js`,
+          )
+          expect(scripts[0]?.hasAttribute('defer')).toBe(true)
           expect(storage).not.toHaveBeenCalled()
         } finally {
           storage.mockRestore()
@@ -181,7 +210,7 @@ describe('public Homepage', () => {
         renderToStaticMarkup(<Overview base="/" language="en" showcase={[]} />),
         'text/html',
       )
-      expect(page.querySelectorAll('script')).toHaveLength(1)
+      expect(page.querySelectorAll('script')).toHaveLength(2)
       expect(
         JSON.parse(page.querySelector('script')!.textContent!).description,
       ).toBe(description)
