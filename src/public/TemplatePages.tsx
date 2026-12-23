@@ -1,8 +1,7 @@
-import { X } from 'lucide-react'
 import { SocialMetadata } from './SocialMetadata.tsx'
 import { PublicFooter } from './PublicFooter.tsx'
 import { PublicHeader } from './PublicHeader.tsx'
-import { CatalogThumbnail } from './catalog.tsx'
+import { CatalogThumbnail, TemplatePreview } from './catalog.tsx'
 import { builderPath, publicPagePath } from './paths.ts'
 import {
   overviewCopy,
@@ -106,39 +105,7 @@ export function TemplatePages({
               )
             })}
           </ul>
-          <dialog
-            className="template-preview"
-            aria-labelledby="template-preview-title"
-          >
-            <span id="template-preview-title" hidden>
-              {copy.previewHeading}
-            </span>
-            <button
-              type="button"
-              data-template-close
-              aria-label={copy.closePreview}
-              title={copy.closePreview}
-            >
-              <X size={24} aria-hidden="true" />
-            </button>
-            <div
-              className="template-preview-stage"
-              tabIndex={0}
-              role="region"
-              aria-label={copy.previewHeading}
-            >
-              <img data-template-image width={1100} height={1555} alt="" />
-            </div>
-            <div className="template-preview-actions">
-              <a
-                className="button button-primary"
-                data-template-use
-                href={builderPath(base)}
-              >
-                {copy.useTemplate}
-              </a>
-            </div>
-          </dialog>
+          <TemplatePreview base={base} language={language} />
         </main>
         <PublicFooter base={base} language={language} />
         <script src={`${base}template-preview.js`} defer />

@@ -75,7 +75,11 @@ async function expectOverviewStructuredData(
   base: string,
   language: PublicLanguage,
 ) {
-  await expect(page.locator('script')).toHaveCount(1)
+  await expect(page.locator('script')).toHaveCount(2)
+  await expect(page.locator('script[src]')).toHaveAttribute(
+    'src',
+    `${base}template-preview.js`,
+  )
   const data = page.locator('head > script[type="application/ld+json"]')
   await expect(data).toHaveCount(1)
   expect(await data.evaluate((element) => element.getAttributeNames())).toEqual(
@@ -540,7 +544,7 @@ for (const language of publicLanguages) {
       expect(rowSizes).toEqual(
         testInfo.project.name === 'mobile' ? [2, 2, 2, 2] : [4, 4],
       )
-      await expect(page.locator('#showcase a')).toHaveAttribute(
+      await expect(page.locator('#showcase > a')).toHaveAttribute(
         'href',
         expectedPublicPath(base, language, 'templates/'),
       )
@@ -664,12 +668,21 @@ for (const language of publicLanguages) {
           path,
         ).toBe(404)
       }
+      const fallback = page.locator('[data-template-number="003"] a')
+      await expect(fallback).toHaveAttribute(
+        'href',
+        `${base}builder/?template=003`,
+      )
+      await fallback.click()
+      await expect(page).toHaveURL(
+        new URL('builder/?template=003', baseURL).href,
+      )
     } finally {
       await context.close()
     }
   })
 
-  test(`public ${language} overview never touches private storage or loads executable scripts and renders accessibly`, async ({
+  test(`public ${language} overview preview never touches private storage and renders accessibly`, async ({
     page,
     baseURL,
   }, testInfo) => {
@@ -711,6 +724,11 @@ for (const language of publicLanguages) {
       window.dispatchEvent(new Event('pagehide'))
       document.dispatchEvent(new Event('visibilitychange'))
     })
+    await page.locator('[data-template-preview]').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('dialog').getByRole('button').click()
+    await expect(page.getByRole('dialog')).not.toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, 0))
     expect(
       await page.evaluate(
         () =>
@@ -1347,139 +1365,158 @@ for (const language of publicLanguages) {
 }
 
 for (const language of publicLanguages) {
-  test(`public ${language} template preview popup preserves the header without applying a template`, async ({
-    page,
-  }) => {
-    await page.goto(expectedPublicPath('./', language, 'templates/'))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      galleryCopy[language].heading,
-    )
-    await expect(
-      page.locator('.template-breadcrumb, .export-section, .template-grid p'),
-    ).toHaveCount(0)
-    const cards = page.locator('[data-template-preview]')
-    await expect(cards).toHaveCount(30)
-    const columns = await page
-      .locator('.template-grid')
-      .evaluate(
-        (element) =>
-          getComputedStyle(element).gridTemplateColumns.split(' ').length,
+  for (const surface of ['homepage', 'gallery'] as const) {
+    test(`public ${language} ${surface} template preview popup preserves the header without applying a template`, async ({
+      page,
+    }) => {
+      await page.goto(
+        expectedPublicPath(
+          './',
+          language,
+          surface === 'homepage' ? '' : 'templates/',
+        ),
       )
-    expect(columns).toBe((page.viewportSize()?.width ?? 1440) <= 880 ? 2 : 4)
-    const gridBounds = await page.locator('.template-grid').boundingBox()
-    expect(gridBounds?.x).toBeCloseTo(
-      ((page.viewportSize()?.width ?? 1440) - gridBounds!.width) / 2,
-      0,
-    )
-    const before = await page.evaluate(() =>
-      localStorage.getItem('siravuno.cv.v1'),
-    )
-    const card = page.locator('[data-template-number="003"] .template-card')
-    await card.focus()
-    await card.press('Enter')
-    const dialog = page.getByRole('dialog', {
-      name: galleryCopy[language].templates['003'].name,
-      exact: true,
-    })
-    await expect(dialog).toBeVisible()
-    const bounds = await dialog.boundingBox()
-    const header = await page.locator('.app-header').boundingBox()
-    expect(bounds!.x).toBeGreaterThan(0)
-    expect(bounds!.y).toBeGreaterThan(header!.y + header!.height)
-    expect(bounds!.width).toBeLessThan(page.viewportSize()!.width)
-    expect(bounds!.y + bounds!.height).toBeLessThan(page.viewportSize()!.height)
-    expect(
-      await dialog.evaluate(
-        (element) => getComputedStyle(element, '::backdrop').top,
-      ),
-    ).toBe(`${header!.height}px`)
-    await expect(dialog.locator('#template-preview-title')).toBeHidden()
-    await expect(dialog.locator('.template-preview-toolbar')).toHaveCount(0)
-    const action = dialog.locator('[data-template-use]')
-    await expect(action).toBeInViewport({ ratio: 1 })
-    const stage = dialog.locator('.template-preview-stage')
-    const stageBounds = await stage.boundingBox()
-    const actionBounds = await action.boundingBox()
-    expect(actionBounds!.y).toBeGreaterThanOrEqual(
-      stageBounds!.y + stageBounds!.height,
-    )
-    const close = dialog.getByRole('button', {
-      name: galleryCopy[language].closePreview,
-    })
-    await expect(close).toBeFocused()
-    await expect(
-      dialog.getByRole('link', {
-        name: galleryCopy[language].useTemplate,
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        surface === 'homepage'
+          ? {
+              en: 'Free CV builder',
+              fr: 'Créateur de CV gratuit',
+              ar: 'منشئ سيرة ذاتية مجاني',
+            }[language]
+          : galleryCopy[language].heading,
+      )
+      await expect(
+        page.locator('.template-breadcrumb, .export-section, .template-grid p'),
+      ).toHaveCount(0)
+      const cards = page.locator('[data-template-preview]')
+      await expect(cards).toHaveCount(surface === 'homepage' ? 8 : 30)
+      const columns = await page
+        .locator('.showcase-grid')
+        .evaluate(
+          (element) =>
+            getComputedStyle(element).gridTemplateColumns.split(' ').length,
+        )
+      expect(columns).toBe((page.viewportSize()?.width ?? 1440) <= 880 ? 2 : 4)
+      const gridBounds = await page.locator('.showcase-grid').boundingBox()
+      expect(gridBounds?.x).toBeCloseTo(
+        ((page.viewportSize()?.width ?? 1440) - gridBounds!.width) / 2,
+        0,
+      )
+      const before = await page.evaluate(() =>
+        localStorage.getItem('siravuno.cv.v1'),
+      )
+      const card = page.locator('[data-template-number="003"] .template-card')
+      await card.focus()
+      await card.press('Enter')
+      const dialog = page.getByRole('dialog', {
+        name: galleryCopy[language].templates['003'].name,
         exact: true,
-      }),
-    ).toHaveAttribute('href', /builder\/\?template=003$/)
-    await expect
-      .poll(() =>
-        dialog
-          .locator('img')
-          .evaluate(
-            (element: HTMLImageElement) =>
-              element.complete && element.naturalWidth > 0,
-          ),
+      })
+      await expect(dialog).toBeVisible()
+      const bounds = await dialog.boundingBox()
+      const header = await page.locator('.app-header').boundingBox()
+      expect(bounds!.x).toBeGreaterThan(0)
+      expect(bounds!.y).toBeGreaterThan(header!.y + header!.height)
+      expect(bounds!.width).toBeLessThan(page.viewportSize()!.width)
+      expect(bounds!.y + bounds!.height).toBeLessThan(
+        page.viewportSize()!.height,
       )
-      .toBe(true)
-    const closeBounds = await close.boundingBox()
-    expect(closeBounds!.y).toBeLessThan(stageBounds!.y + stageBounds!.height)
-    expect(closeBounds!.x + closeBounds!.width).toBeLessThan(
-      bounds!.x + bounds!.width,
-    )
-    await stage.evaluate((element) => {
-      element.scrollTop = element.scrollHeight
+      expect(
+        await dialog.evaluate(
+          (element) => getComputedStyle(element, '::backdrop').top,
+        ),
+      ).toBe(`${header!.height}px`)
+      await expect(dialog.locator('#template-preview-title')).toBeHidden()
+      await expect(dialog.locator('.template-preview-toolbar')).toHaveCount(0)
+      const action = dialog.locator('[data-template-use]')
+      await expect(action).toBeInViewport({ ratio: 1 })
+      const stage = dialog.locator('.template-preview-stage')
+      const stageBounds = await stage.boundingBox()
+      const actionBounds = await action.boundingBox()
+      expect(actionBounds!.y).toBeGreaterThanOrEqual(
+        stageBounds!.y + stageBounds!.height,
+      )
+      const close = dialog.getByRole('button', {
+        name: galleryCopy[language].closePreview,
+      })
+      await expect(close).toBeFocused()
+      await expect(
+        dialog.getByRole('link', {
+          name: galleryCopy[language].useTemplate,
+          exact: true,
+        }),
+      ).toHaveAttribute('href', /builder\/\?template=003$/)
+      await expect
+        .poll(() =>
+          dialog
+            .locator('img')
+            .evaluate(
+              (element: HTMLImageElement) =>
+                element.complete && element.naturalWidth > 0,
+            ),
+        )
+        .toBe(true)
+      const closeBounds = await close.boundingBox()
+      expect(closeBounds!.y).toBeLessThan(stageBounds!.y + stageBounds!.height)
+      expect(closeBounds!.x + closeBounds!.width).toBeLessThan(
+        bounds!.x + bounds!.width,
+      )
+      await stage.evaluate((element) => {
+        element.scrollTop = element.scrollHeight
+      })
+      await expect(action).toBeInViewport({ ratio: 1 })
+      await expect(close).toBeInViewport({ ratio: 1 })
+      expect(await action.boundingBox()).toEqual(actionBounds)
+      expect(await close.boundingBox()).toEqual(closeBounds)
+      await stage.evaluate((element) => {
+        element.scrollTop = 0
+      })
+      expect(
+        await page.evaluate(() => localStorage.getItem('siravuno.cv.v1')),
+      ).toBe(before)
+      expect(
+        (await new AxeBuilder({ page }).include('.template-preview').analyze())
+          .violations,
+      ).toEqual([])
+      await close.press('Tab')
+      await expect(dialog.locator('.template-preview-stage')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(dialog.getByRole('link')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(close).toBeFocused()
+      await page.keyboard.press('Shift+Tab')
+      await expect(dialog.getByRole('link')).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(dialog).not.toBeVisible()
+      await expect(card).toBeFocused()
+      await expect
+        .poll(() => page.evaluate(() => document.body.style.overflow))
+        .toBe('')
+      const lastNumber = surface === 'homepage' ? '028' : '030'
+      await page
+        .locator(`[data-template-number="${lastNumber}"] .template-card`)
+        .click()
+      const reopened = page.getByRole('dialog')
+      await expect(reopened).toHaveAccessibleName(
+        `${galleryCopy[language].templateLabel} ${lastNumber}`,
+      )
+      await expect(reopened.locator('[data-template-use]')).toHaveAttribute(
+        'href',
+        new RegExp(`template=${lastNumber}$`),
+      )
+      await reopened
+        .getByRole('button', { name: galleryCopy[language].closePreview })
+        .click()
+      await expect(reopened).not.toBeVisible()
+      await expect
+        .poll(() => page.evaluate(() => document.body.style.overflow))
+        .toBe('')
+      await page.locator('[data-template-number="003"] .template-card').click()
+      await page.mouse.click(8, header!.height + 8)
+      await expect(dialog).not.toBeVisible()
+      await expect(card).toBeFocused()
     })
-    await expect(action).toBeInViewport({ ratio: 1 })
-    await expect(close).toBeInViewport({ ratio: 1 })
-    expect(await action.boundingBox()).toEqual(actionBounds)
-    expect(await close.boundingBox()).toEqual(closeBounds)
-    await stage.evaluate((element) => {
-      element.scrollTop = 0
-    })
-    expect(
-      await page.evaluate(() => localStorage.getItem('siravuno.cv.v1')),
-    ).toBe(before)
-    expect(
-      (await new AxeBuilder({ page }).include('.template-preview').analyze())
-        .violations,
-    ).toEqual([])
-    await close.press('Tab')
-    await expect(dialog.locator('.template-preview-stage')).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(dialog.getByRole('link')).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(close).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(dialog.getByRole('link')).toBeFocused()
-    await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
-    await expect(card).toBeFocused()
-    await expect
-      .poll(() => page.evaluate(() => document.body.style.overflow))
-      .toBe('')
-    await page.locator('[data-template-number="030"] .template-card').click()
-    const reopened = page.getByRole('dialog')
-    await expect(reopened).toHaveAccessibleName(
-      `${galleryCopy[language].templateLabel} 030`,
-    )
-    await expect(reopened.locator('[data-template-use]')).toHaveAttribute(
-      'href',
-      /template=030$/,
-    )
-    await reopened
-      .getByRole('button', { name: galleryCopy[language].closePreview })
-      .click()
-    await expect(reopened).not.toBeVisible()
-    await expect
-      .poll(() => page.evaluate(() => document.body.style.overflow))
-      .toBe('')
-    await page.locator('[data-template-number="003"] .template-card').click()
-    await page.mouse.click(8, header!.height + 8)
-    await expect(dialog).not.toBeVisible()
-    await expect(card).toBeFocused()
-  })
+  }
 
   test(`public ${language} direct template entry keeps Arabic content through history and reload`, async ({
     page,

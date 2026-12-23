@@ -94,7 +94,10 @@ The static Homepage (`/`, `/fr/`, `/ar/`) shares a build-time React entry in
 `src/public`. English public pages use unprefixed URLs such as `/templates/`,
 `/help/`, and `/privacy/`. French and Arabic pages retain `/fr/` and `/ar/`.
 Retired `/en/` page URLs return 404 without redirects.
-Its generated HTML and local CSS/fonts contain no client JavaScript or analytics.
+Its generated HTML and local CSS/fonts remain independent of the editor and
+analytics. Homepages and template galleries share a small deferred local script
+for enlarged fictional sample previews; their template cards remain direct
+Builder links without JavaScript. Other ordinary public pages need no scripts.
 `src/public/content.ts` owns the public language list and translated copy without
 importing editor messages or document state. Each route selects its content,
 metadata, direction, and fictional preview explicitly. Ordinary language links
@@ -153,8 +156,10 @@ Failed or blocked saves cancel navigation and preserve the in-memory draft;
 untouched first visits leave without creating a draft or language preference.
 Generic public links return to the unchanged builder without language or template
 parameters. They never change a saved document's appearance or language. The
-explicit **Use this template** action in the gallery is the only
-public action that requests an appearance change.
+explicit **Use this template** action in a Homepage or gallery preview requests
+an appearance change. Opening or closing a preview does not apply a template.
+Without JavaScript, or when opening a card in another tab, its direct Builder
+link requests the same template entry.
 
 `npm run generate:public-preview` regenerates the committed English, French, and
 Arabic bitmaps for templates 001, 003, and 005 using their registered real renderers
@@ -190,16 +195,18 @@ Public page language and document language are separate concepts:
 ### Non-destructive template entry
 
 Agreed November 28, 2026, and retained through gallery-only entry on December 22,
-2026: the explicit Use this template action on each translated gallery card
+2026, then extended to Homepage previews on December 23, 2026: the explicit
+Use this template action in each translated Homepage or gallery preview
 directly applies the chosen template in the builder. This
 supersedes the earlier proposal-only rule: clicking the action is confirmation;
 there is no second Apply dialog. Public gallery cards link directly to the Builder,
 and generic Open CV builder links remain parameter-free. Public rendering never
-reads or writes a draft or runs executable scripts. Each public overview permits
+reads or writes a draft. The Homepage and gallery preview enhancement operates
+only on public fictional images and links, without mounting the editor. Each public overview permits
 one inline, non-executable JSON-LD block describing the same Siravuno application
 with its localized description and supported languages. Its application identity
 and URL point to the base-prefixed builder; page canonicals remain localized.
-Other public pages remain entirely script-free. Structured data contains only
+Help and privacy pages remain entirely script-free. Structured data contains only
 public product facts, never saved preferences, CV content, prices, or reviews.
 
 The action links to the base-prefixed builder with `?template=<number>`. The

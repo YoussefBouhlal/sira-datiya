@@ -26,8 +26,11 @@ directly. For an example document, choose **Load example** in the Builder.
 
 The Homepage is available at `/`, `/fr/`, and `/ar/`. The same eight curated
 templates appear in the showcase in all three languages. The Homepage uses static
-HTML, local fonts and fictional previews; it never reads the saved CV. **Open
-Builder** goes to `/builder/` without changing the document language. The
+HTML, local fonts and fictional previews; it never reads the saved CV. Select a
+template card to inspect an enlarged sample with the same preview dialog as
+the gallery. The small local preview script does not access saved data; without
+JavaScript, template cards link directly to the Builder with that layout selected.
+**Open Builder** goes to `/builder/` without changing the document language. The
 Builder's brand link saves pending edits before leaving.
 The full gallery at `/templates/` shows every registered template.
 **Use this template** opens the Builder with the selected layout, keeping CV
