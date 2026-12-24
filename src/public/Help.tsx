@@ -9,9 +9,8 @@ import {
 } from './content.ts'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
-import { galleryCopy } from './template-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
-import { homepagePath, publicPagePath } from './paths.ts'
+import { publicPagePath } from './paths.ts'
 import { PublicSampleImage } from './PublicSampleImage.tsx'
 import { PublicFooter } from './PublicFooter.tsx'
 import { PublicHeader } from './PublicHeader.tsx'
@@ -68,29 +67,10 @@ export function Help({
           }
         />
         <main id="help">
-          {page === 'privacy' && (
-            <div className="template-breadcrumb">
-              <a href={homepagePath(base, language)}>
-                {galleryCopy[language].overview}
-              </a>
-              <a href={publicPagePath(base, language, 'templates/')}>
-                {galleryCopy[language].heading}
-              </a>
-            </div>
-          )}
           <section className="introduction" aria-labelledby="page-title">
             <h1 id="page-title">{copy.heading}</h1>
             <p className="lead">{copy.description}</p>
           </section>
-          {page === 'privacy' && (
-            <nav className="help-contents" aria-label={copy.contents}>
-              {copy.sections.map((section) => (
-                <a key={section.id} href={`#${section.id}`}>
-                  {section.heading}
-                </a>
-              ))}
-            </nav>
-          )}
           <div
             className={page === 'help' ? 'help-faq home-faq' : 'help-sections'}
           >

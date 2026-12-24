@@ -928,6 +928,8 @@ for (const language of publicLanguages) {
           ).toBe(200)
         }
         if (path === 'help/' || path === 'privacy/') {
+          await expect(page.locator('.template-breadcrumb')).toHaveCount(0)
+          await expect(page.locator('.help-contents')).toHaveCount(0)
           const copy =
             path === 'privacy/' ? privacyCopy[language] : helpCopy[language]
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -946,9 +948,7 @@ for (const language of publicLanguages) {
               await expect(page.locator(`#${section.id}`)).toBeVisible()
               await page.locator(`#${section.id}`).scrollIntoViewIfNeeded()
             } else {
-              await page
-                .locator(`.help-contents a[href="#${section.id}"]`)
-                .click()
+              await page.locator(`#${section.id}`).scrollIntoViewIfNeeded()
             }
             await expect(page.locator(`#${section.id}`)).toBeInViewport()
             for (const paragraph of section.paragraphs)
