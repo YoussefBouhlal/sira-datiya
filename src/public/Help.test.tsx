@@ -71,12 +71,15 @@ describe('public help pages', () => {
             for (const link of parsed.querySelectorAll('.builder-link'))
               expect(link.getAttribute('href')).toBe(`${base}builder/`)
             for (const section of copy.sections) {
-              expect(parsed.getElementById(section.id)?.textContent).toBe(
-                section.heading,
-              )
+              const target = parsed.getElementById(section.id)
               expect(
-                parsed.querySelector(`a[href="#${section.id}"]`),
-              ).not.toBeNull()
+                (page === 'help' ? target?.previousElementSibling : target)
+                  ?.textContent,
+              ).toBe(section.heading)
+              if (page === 'privacy')
+                expect(
+                  parsed.querySelector(`a[href="#${section.id}"]`),
+                ).not.toBeNull()
               for (const paragraph of section.paragraphs)
                 expect(parsed.querySelector('main')?.textContent).toContain(
                   paragraph,
@@ -84,6 +87,19 @@ describe('public help pages', () => {
             }
             expect(parsed.querySelector('script')).toBeNull()
             if (page === 'help') {
+              expect(parsed.querySelector('.template-breadcrumb')).toBeNull()
+              expect(parsed.querySelector('.help-contents')).toBeNull()
+              const disclosures = parsed.querySelectorAll('.help-faq details')
+              expect(disclosures).toHaveLength(copy.sections.length)
+              for (const [index, disclosure] of Array.from(
+                disclosures,
+              ).entries()) {
+                expect(disclosure.getAttribute('name')).toBe('help-faq')
+                expect(disclosure.hasAttribute('open')).toBe(index === 0)
+                expect(
+                  disclosure.querySelector('summary h2')?.textContent,
+                ).toBe(copy.sections[index]?.heading)
+              }
               expect(copy.sections.map((section) => section.id)).toEqual([
                 'saving',
                 'backup',
@@ -126,6 +142,11 @@ describe('public help pages', () => {
                   recovery?.querySelector(`a[href="#${target}"]`),
                 ).not.toBeNull()
             } else {
+              expect(
+                parsed.querySelector('.template-breadcrumb'),
+              ).not.toBeNull()
+              expect(parsed.querySelector('.help-contents')).not.toBeNull()
+              expect(parsed.querySelector('.help-faq')).toBeNull()
               expect(parsed.querySelector('.help-sample')).toBeNull()
               const contact = parsed.getElementById('contact')?.parentElement
               expect(contact?.querySelector('bdi')?.textContent).toBe(
