@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import {
   overviewCopy,
   productContactCopy,
@@ -67,102 +68,123 @@ export function Help({
           }
         />
         <main id="help">
-          <div className="template-breadcrumb">
-            <a href={homepagePath(base, language)}>
-              {galleryCopy[language].overview}
-            </a>
-            <a href={publicPagePath(base, language, 'templates/')}>
-              {galleryCopy[language].heading}
-            </a>
-          </div>
+          {page === 'privacy' && (
+            <div className="template-breadcrumb">
+              <a href={homepagePath(base, language)}>
+                {galleryCopy[language].overview}
+              </a>
+              <a href={publicPagePath(base, language, 'templates/')}>
+                {galleryCopy[language].heading}
+              </a>
+            </div>
+          )}
           <section className="introduction" aria-labelledby="page-title">
             <h1 id="page-title">{copy.heading}</h1>
             <p className="lead">{copy.description}</p>
           </section>
-          <nav className="help-contents" aria-label={copy.contents}>
-            {copy.sections.map((section) => (
-              <a key={section.id} href={`#${section.id}`}>
-                {section.heading}
-              </a>
-            ))}
-          </nav>
-          <div className="help-sections">
-            {copy.sections.map((section) => (
-              <section key={section.id} aria-labelledby={section.id}>
-                <h2 id={section.id}>{section.heading}</h2>
-                {page === 'privacy' && section.id === 'contact' && (
-                  <p>
-                    {productContactCopy[language].maintainedBy}{' '}
-                    <bdi dir="ltr">{productMaintainer}</bdi>.
-                  </p>
-                )}
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>
-                    {paragraph}
-                    {page === 'privacy' &&
-                      section.id === 'contact' &&
-                      paragraph === productContactCopy[language].purpose && (
-                        <>
-                          {' '}
-                          <a href={`mailto:${productContactEmail}`} dir="ltr">
-                            {productContactEmail}
-                          </a>
-                        </>
-                      )}
-                  </p>
-                ))}
-                {page === 'help' && section.id === 'saving' && (
-                  <p>
-                    <a href={publicPagePath(base, language, 'privacy/')}>
-                      {helpCopy[language].answerLinks.privacy}
-                    </a>
-                  </p>
-                )}
-                {page === 'help' && section.id === 'language' && (
-                  <>
-                    <figure className="help-sample">
-                      <a
-                        className="sample-stage"
-                        href={publicPagePath(base, 'ar', 'templates/')}
-                        hrefLang="ar"
-                      >
-                        <PublicSampleImage
-                          base={base}
-                          language="ar"
-                          placement="help"
-                          alt={helpCopy[language].arabicSample.alt}
-                        />
-                      </a>
-                      <figcaption>
-                        {helpCopy[language].arabicSample.caption}
-                      </figcaption>
-                    </figure>
+          {page === 'privacy' && (
+            <nav className="help-contents" aria-label={copy.contents}>
+              {copy.sections.map((section) => (
+                <a key={section.id} href={`#${section.id}`}>
+                  {section.heading}
+                </a>
+              ))}
+            </nav>
+          )}
+          <div
+            className={page === 'help' ? 'help-faq home-faq' : 'help-sections'}
+          >
+            {copy.sections.map((section, index) => {
+              const content = (
+                <>
+                  {page === 'privacy' && section.id === 'contact' && (
                     <p>
-                      <a
-                        href={publicPagePath(base, 'ar', 'templates/')}
-                        hrefLang="ar"
-                      >
-                        {helpCopy[language].arabicSample.link}
+                      {productContactCopy[language].maintainedBy}{' '}
+                      <bdi dir="ltr">{productMaintainer}</bdi>.
+                    </p>
+                  )}
+                  {section.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>
+                      {paragraph}
+                      {page === 'privacy' &&
+                        section.id === 'contact' &&
+                        paragraph === productContactCopy[language].purpose && (
+                          <>
+                            {' '}
+                            <a href={`mailto:${productContactEmail}`} dir="ltr">
+                              {productContactEmail}
+                            </a>
+                          </>
+                        )}
+                    </p>
+                  ))}
+                  {page === 'help' && section.id === 'saving' && (
+                    <p>
+                      <a href={publicPagePath(base, language, 'privacy/')}>
+                        {helpCopy[language].answerLinks.privacy}
                       </a>
                     </p>
-                    <p>
-                      <a href="#pdf">{helpCopy[language].answerLinks.pdf}</a>
-                    </p>
-                  </>
-                )}
-                {page === 'help' && section.id === 'recovery' && (
-                  <ul>
-                    {(['backup', 'restore'] as const).map((target) => (
-                      <li key={target}>
-                        <a href={`#${target}`}>
-                          {helpCopy[language].answerLinks[target]}
+                  )}
+                  {page === 'help' && section.id === 'language' && (
+                    <>
+                      <figure className="help-sample">
+                        <a
+                          className="sample-stage"
+                          href={publicPagePath(base, 'ar', 'templates/')}
+                          hrefLang="ar"
+                        >
+                          <PublicSampleImage
+                            base={base}
+                            language="ar"
+                            placement="help"
+                            alt={helpCopy[language].arabicSample.alt}
+                          />
                         </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
+                        <figcaption>
+                          {helpCopy[language].arabicSample.caption}
+                        </figcaption>
+                      </figure>
+                      <p>
+                        <a
+                          href={publicPagePath(base, 'ar', 'templates/')}
+                          hrefLang="ar"
+                        >
+                          {helpCopy[language].arabicSample.link}
+                        </a>
+                      </p>
+                      <p>
+                        <a href="#pdf">{helpCopy[language].answerLinks.pdf}</a>
+                      </p>
+                    </>
+                  )}
+                  {page === 'help' && section.id === 'recovery' && (
+                    <ul>
+                      {(['backup', 'restore'] as const).map((target) => (
+                        <li key={target}>
+                          <a href={`#${target}`}>
+                            {helpCopy[language].answerLinks[target]}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )
+              return page === 'help' ? (
+                <details key={section.id} name="help-faq" open={index === 0}>
+                  <summary>
+                    <h2>{section.heading}</h2>
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <div id={section.id}>{content}</div>
+                </details>
+              ) : (
+                <section key={section.id} aria-labelledby={section.id}>
+                  <h2 id={section.id}>{section.heading}</h2>
+                  {content}
+                </section>
+              )
+            })}
           </div>
         </main>
         <PublicFooter base={base} language={language} />

@@ -900,6 +900,15 @@ for (const language of publicLanguages) {
             cards.locator('.catalog-actions a:not(.builder-link)'),
           ).toHaveCount(0)
         }
+        if (path === 'help/') {
+          await expect(page.locator('.template-breadcrumb')).toHaveCount(0)
+          await expect(page.locator('.help-contents')).toHaveCount(0)
+          await expect(page.locator('.help-faq details')).toHaveCount(6)
+          await expect(page.locator('.help-faq details[open]')).toHaveCount(1)
+          await expect(page.locator('#saving')).toBeVisible()
+          await expect(page.locator('#backup')).toBeHidden()
+          await page.locator('details:has(#language) summary').press('Enter')
+        }
         for (const image of await page
           .locator(
             path === 'templates/'
@@ -925,9 +934,22 @@ for (const language of publicLanguages) {
             copy.heading,
           )
           for (const section of copy.sections) {
-            await page
-              .locator(`.help-contents a[href="#${section.id}"]`)
-              .click()
+            if (path === 'help/') {
+              const summary = page.locator(
+                `details:has(#${section.id}) summary`,
+              )
+              await summary.press('Enter')
+              await expect(summary).toHaveCSS('outline-style', 'solid')
+              await expect(page.locator('.help-faq details[open]')).toHaveCount(
+                1,
+              )
+              await expect(page.locator(`#${section.id}`)).toBeVisible()
+              await page.locator(`#${section.id}`).scrollIntoViewIfNeeded()
+            } else {
+              await page
+                .locator(`.help-contents a[href="#${section.id}"]`)
+                .click()
+            }
             await expect(page.locator(`#${section.id}`)).toBeInViewport()
             for (const paragraph of section.paragraphs)
               await expect(page.locator('main')).toContainText(paragraph)
@@ -956,22 +978,35 @@ for (const language of publicLanguages) {
               `${base}ar/templates/`,
             )
             await expect(sample.locator('a')).toHaveAttribute('hreflang', 'ar')
-            await expect(
-              page.getByRole('link', {
-                name: helpCopy[language].answerLinks.privacy,
-                exact: true,
-              }),
-            ).toHaveAttribute(
+            await expect(page.locator('#saving a')).toHaveAttribute(
               'href',
               expectedPublicPath(base, language, 'privacy/'),
             )
             for (const target of ['backup', 'restore', 'pdf'] as const)
               await expect(
-                page.getByRole('link', {
-                  name: helpCopy[language].answerLinks[target],
-                  exact: true,
-                }),
+                page.locator(`.help-faq a[href="#${target}"]`),
               ).toHaveAttribute('href', `#${target}`)
+            for (const target of ['backup', 'restore'] as const) {
+              if (target === 'restore')
+                await page
+                  .locator('details:has(#recovery) summary')
+                  .press('Enter')
+              await page.locator(`#recovery a[href="#${target}"]`).click()
+              await expect(page.locator(`#${target}`)).toBeVisible()
+              await expect(page.locator('.help-faq details[open]')).toHaveCount(
+                1,
+              )
+            }
+            await page.locator('details:has(#language) summary').press('Enter')
+            await page.locator('#language a[href="#pdf"]').click()
+            await expect(page.locator('#pdf')).toBeVisible()
+            await expect(page.locator('.help-faq details[open]')).toHaveCount(1)
+            await page.locator('details:has(#language) summary').press('Enter')
+            expect(
+              await page
+                .locator('main')
+                .evaluate((main) => main.scrollWidth <= main.clientWidth),
+            ).toBe(true)
             await sample.locator('a').click()
             await expect(page).toHaveURL(new URL('ar/templates/', baseURL).href)
             await expect(page.locator('html')).toHaveAttribute('lang', 'ar')

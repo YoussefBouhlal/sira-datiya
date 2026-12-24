@@ -717,6 +717,7 @@ figcaption {
   font-size: 15px;
 }
 .help-contents,
+.help-faq,
 .help-sections {
   width: min(760px, calc(100% - 36px));
   margin-inline: auto;
@@ -744,6 +745,21 @@ figcaption {
 }
 .help-sections {
   padding-bottom: 40px;
+}
+.help-faq {
+  padding-block: 0 40px;
+  border-block-start: 1px solid var(--border);
+}
+.help-faq summary h2 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.help-faq details > div {
+  scroll-margin-top: 80px;
+}
+.help-faq details ul {
+  padding-block-end: 20px;
 }
 .help-sample {
   margin: 24px 0 0;
