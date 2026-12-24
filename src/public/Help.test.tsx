@@ -76,19 +76,15 @@ describe('public help pages', () => {
                 (page === 'help' ? target?.previousElementSibling : target)
                   ?.textContent,
               ).toBe(section.heading)
-              if (page === 'privacy')
-                expect(
-                  parsed.querySelector(`a[href="#${section.id}"]`),
-                ).not.toBeNull()
               for (const paragraph of section.paragraphs)
                 expect(parsed.querySelector('main')?.textContent).toContain(
                   paragraph,
                 )
             }
             expect(parsed.querySelector('script')).toBeNull()
+            expect(parsed.querySelector('.template-breadcrumb')).toBeNull()
+            expect(parsed.querySelector('.help-contents')).toBeNull()
             if (page === 'help') {
-              expect(parsed.querySelector('.template-breadcrumb')).toBeNull()
-              expect(parsed.querySelector('.help-contents')).toBeNull()
               const disclosures = parsed.querySelectorAll('.help-faq details')
               expect(disclosures).toHaveLength(copy.sections.length)
               for (const [index, disclosure] of Array.from(
@@ -142,10 +138,6 @@ describe('public help pages', () => {
                   recovery?.querySelector(`a[href="#${target}"]`),
                 ).not.toBeNull()
             } else {
-              expect(
-                parsed.querySelector('.template-breadcrumb'),
-              ).not.toBeNull()
-              expect(parsed.querySelector('.help-contents')).not.toBeNull()
               expect(parsed.querySelector('.help-faq')).toBeNull()
               expect(parsed.querySelector('.help-sample')).toBeNull()
               const contact = parsed.getElementById('contact')?.parentElement
