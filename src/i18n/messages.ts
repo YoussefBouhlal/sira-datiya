@@ -102,6 +102,7 @@ export const messages = {
     'أنت وخطوتك المهنية القادمة.',
   ],
   'CV storage': ['Stockage du CV', 'تخزين السيرة الذاتية'],
+  'Terms of Service': ['Conditions d’utilisation', 'شروط الخدمة'],
   'Privacy and analytics': [
     'Confidentialité et analyse d’audience',
     'الخصوصية والتحليلات',

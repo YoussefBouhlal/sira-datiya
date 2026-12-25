@@ -29,6 +29,10 @@ export function publicOverview(base: string): Plugin {
       path: publicPagePath('', language, 'privacy/'),
       element: createElement(Help, { base, language, page: 'privacy' }),
     },
+    {
+      path: publicPagePath('', language, 'terms/'),
+      element: createElement(Help, { base, language, page: 'terms' }),
+    },
   ])
   const html = (element: ReactElement) =>
     `<!doctype html>${renderToStaticMarkup(element)}`

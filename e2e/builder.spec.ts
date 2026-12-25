@@ -27,6 +27,7 @@ import { galleryCopy, publicPagePaths } from '../src/public/template-content'
 import { homepagePath } from '../src/public/paths'
 import { helpCopy } from '../src/public/help-content'
 import { privacyCopy } from '../src/public/privacy-content'
+import { termsCopy } from '../src/public/terms-content'
 
 const storageKey = 'siravuno.cv.v1'
 const measurementId = process.env.VITE_GA_MEASUREMENT_ID?.trim() || ''
@@ -163,7 +164,7 @@ test('public crawler policy allows all crawlers and references the canonical sit
   expect(
     Array.from(document.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]),
   ).toEqual(expected)
-  expect(expected).toHaveLength(12)
+  expect(expected).toHaveLength(15)
   expect(document).not.toMatch(/templates\/(001|003|005)\//)
 })
 
@@ -927,11 +928,15 @@ for (const language of publicLanguages) {
             ).status(),
           ).toBe(200)
         }
-        if (path === 'help/' || path === 'privacy/') {
+        if (path === 'help/' || path === 'privacy/' || path === 'terms/') {
           await expect(page.locator('.template-breadcrumb')).toHaveCount(0)
           await expect(page.locator('.help-contents')).toHaveCount(0)
           const copy =
-            path === 'privacy/' ? privacyCopy[language] : helpCopy[language]
+            path === 'terms/'
+              ? termsCopy[language]
+              : path === 'privacy/'
+                ? privacyCopy[language]
+                : helpCopy[language]
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(
             copy.heading,
           )
@@ -1355,6 +1360,17 @@ for (const language of publicLanguages) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       privacyCopy[language].heading,
     )
+    await footer
+      .getByRole('link', {
+        name: translate(language, 'Terms of Service'),
+        exact: true,
+      })
+      .click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      termsCopy[language].heading,
+    )
+    await expect(page.locator('#draft')).toHaveCount(0)
+    await expect(page.locator('#effective-date')).toBeVisible()
     await page.reload()
     expect(
       await page.evaluate(
@@ -1390,6 +1406,30 @@ for (const language of publicLanguages) {
       .click()
     await expect(fullName).toHaveValue('Latest edit before privacy disclosure')
     expected.cv.personal.fullName = 'Latest edit before privacy disclosure'
+    expect(
+      await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!),
+        storageKey,
+      ),
+    ).toEqual(expected)
+    await fullName.fill('Latest edit before terms page')
+    await cvStorage.click()
+    await page
+      .getByRole('dialog')
+      .getByRole('link', {
+        name: translate('ar', 'Terms of Service'),
+        exact: true,
+      })
+      .click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      termsCopy.ar.heading,
+    )
+    await page
+      .getByRole('link', { name: overviewCopy.ar.builder })
+      .first()
+      .click()
+    await expect(fullName).toHaveValue('Latest edit before terms page')
+    expected.cv.personal.fullName = 'Latest edit before terms page'
     expect(
       await page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key)!),
@@ -1761,6 +1801,10 @@ for (const failure of ['unreadable', 'quota'] as const) {
       await cvStorage.click()
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('link', { name: 'Privacy and analytics' }).click()
+      await expect(page).toHaveURL(before)
+      await dialog
+        .getByRole('link', { name: 'Terms of Service', exact: true })
+        .click()
       await expect(page).toHaveURL(before)
       await dialog.getByRole('button', { name: 'Close dialog' }).click()
       await expect(page.getByRole('alert')).toContainText(/backup/i)

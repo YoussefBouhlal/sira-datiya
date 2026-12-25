@@ -54,7 +54,11 @@ The single language used for the builder interface and default CV labels. It doe
 _Avoid_: Interface language, CV language
 
 **Public page**:
-Product, template, or help information available independently of a person's CV. Any CV examples on a public page are fictional template samples, not personal drafts.
+Product, template, help, or legal information available independently of a person's CV. Any CV examples on a public page are fictional template samples, not personal drafts.
+
+**Terms of Service**:
+The terms governing use of Siravuno's public website and Builder, distinct from the Privacy page's explanation of personal-data handling.
+_Avoid_: Terms of services
 
 **Homepage**:
 Siravuno's public starting point for discovering the Builder and browsing CV templates. Its language versions describe the same product and template collection.

@@ -13,6 +13,7 @@ const footerCopy = {
     help: 'Help',
     contact: 'Contact',
     privacy: 'Privacy',
+    terms: 'Terms of Service',
     navigation: 'Footer navigation',
     rights: 'All rights reserved.',
   },
@@ -26,6 +27,7 @@ const footerCopy = {
     help: 'Aide',
     contact: 'Contact',
     privacy: 'Confidentialité',
+    terms: 'Conditions d’utilisation',
     navigation: 'Navigation de pied de page',
     rights: 'Tous droits réservés.',
   },
@@ -38,6 +40,7 @@ const footerCopy = {
     help: 'المساعدة',
     contact: 'التواصل',
     privacy: 'الخصوصية',
+    terms: 'شروط الخدمة',
     navigation: 'التنقل في تذييل الصفحة',
     rights: 'جميع الحقوق محفوظة.',
   },
@@ -90,6 +93,9 @@ export function PublicFooter({
                 </li>
                 <li>
                   <a href={`${localizedBase}privacy/`}>{copy.privacy}</a>
+                </li>
+                <li>
+                  <a href={`${localizedBase}terms/`}>{copy.terms}</a>
                 </li>
                 <li>
                   <a href={`mailto:${productContactEmail}`}>{copy.contact}</a>

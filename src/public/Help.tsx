@@ -9,6 +9,7 @@ import {
 } from './content.ts'
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
+import { termsCopy } from './terms-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
 import { publicPagePath } from './paths.ts'
 import { PublicSampleImage } from './PublicSampleImage.tsx'
@@ -22,9 +23,11 @@ export function Help({
 }: {
   base: string
   language: PublicLanguage
-  page?: 'help' | 'privacy'
+  page?: 'help' | 'privacy' | 'terms'
 }) {
-  const copy = page === 'privacy' ? privacyCopy[language] : helpCopy[language]
+  const copy = { help: helpCopy, privacy: privacyCopy, terms: termsCopy }[page][
+    language
+  ]
   const common = overviewCopy[language]
   const path = `${page}/`
   return (
@@ -77,7 +80,7 @@ export function Help({
             {copy.sections.map((section, index) => {
               const content = (
                 <>
-                  {page === 'privacy' && section.id === 'contact' && (
+                  {page !== 'help' && section.id === 'contact' && (
                     <p>
                       {productContactCopy[language].maintainedBy}{' '}
                       <bdi dir="ltr">{productMaintainer}</bdi>.
@@ -86,7 +89,7 @@ export function Help({
                   {section.paragraphs.map((paragraph) => (
                     <p key={paragraph}>
                       {paragraph}
-                      {page === 'privacy' &&
+                      {page !== 'help' &&
                         section.id === 'contact' &&
                         paragraph === productContactCopy[language].purpose && (
                           <>
@@ -98,6 +101,13 @@ export function Help({
                         )}
                     </p>
                   ))}
+                  {page === 'terms' && section.id === 'storage' && (
+                    <p>
+                      <a href={publicPagePath(base, language, 'privacy/')}>
+                        {helpCopy[language].answerLinks.privacy}
+                      </a>
+                    </p>
+                  )}
                   {page === 'help' && section.id === 'saving' && (
                     <p>
                       <a href={publicPagePath(base, language, 'privacy/')}>
