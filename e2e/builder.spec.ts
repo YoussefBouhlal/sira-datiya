@@ -28,6 +28,7 @@ import { homepagePath } from '../src/public/paths'
 import { helpCopy } from '../src/public/help-content'
 import { privacyCopy } from '../src/public/privacy-content'
 import { termsCopy } from '../src/public/terms-content'
+import { contactCopy } from '../src/public/contact-content'
 
 const storageKey = 'siravuno.cv.v1'
 const measurementId = process.env.VITE_GA_MEASUREMENT_ID?.trim() || ''
@@ -164,7 +165,7 @@ test('public crawler policy allows all crawlers and references the canonical sit
   expect(
     Array.from(document.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]),
   ).toEqual(expected)
-  expect(expected).toHaveLength(15)
+  expect(expected).toHaveLength(18)
   expect(document).not.toMatch(/templates\/(001|003|005)\//)
 })
 
@@ -524,11 +525,14 @@ for (const language of publicLanguages) {
         'background-color',
         'rgb(37, 62, 49)',
       )
-      const email = page.getByRole('contentinfo').getByRole('link', {
+      const contactPage = page.getByRole('contentinfo').getByRole('link', {
         name: contactLink,
         exact: true,
       })
-      await expect(email).toHaveAttribute('href', 'mailto:contact@siravuno.com')
+      await expect(contactPage).toHaveAttribute(
+        'href',
+        expectedPublicPath(base, language, 'contact/'),
+      )
       await expect(
         page.getByRole('heading', { name: featuredHeading, level: 2 }),
       ).toBeVisible()
@@ -928,15 +932,22 @@ for (const language of publicLanguages) {
             ).status(),
           ).toBe(200)
         }
-        if (path === 'help/' || path === 'privacy/' || path === 'terms/') {
+        if (
+          path === 'help/' ||
+          path === 'privacy/' ||
+          path === 'terms/' ||
+          path === 'contact/'
+        ) {
           await expect(page.locator('.template-breadcrumb')).toHaveCount(0)
           await expect(page.locator('.help-contents')).toHaveCount(0)
           const copy =
-            path === 'terms/'
-              ? termsCopy[language]
-              : path === 'privacy/'
-                ? privacyCopy[language]
-                : helpCopy[language]
+            path === 'contact/'
+              ? contactCopy[language]
+              : path === 'terms/'
+                ? termsCopy[language]
+                : path === 'privacy/'
+                  ? privacyCopy[language]
+                  : helpCopy[language]
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(
             copy.heading,
           )
@@ -1024,13 +1035,33 @@ for (const language of publicLanguages) {
             await expect(contact.locator('bdi')).toHaveText('youssef bouhlal')
             await expect(
               contact.getByRole('link', {
-                name: 'contact@siravuno.com',
+                name:
+                  path === 'contact/'
+                    ? 'contact@siravuno.com'
+                    : contactCopy[language].heading,
                 exact: true,
               }),
-            ).toHaveAttribute('href', 'mailto:contact@siravuno.com')
+            ).toHaveAttribute(
+              'href',
+              path === 'contact/'
+                ? 'mailto:contact@siravuno.com'
+                : expectedPublicPath(base, language, 'contact/'),
+            )
             await expect(contact).toContainText(
               productContactCopy[language].warning,
             )
+            await expect(page.locator('form')).toHaveCount(0)
+            if (path === 'contact/') {
+              expect(
+                await page
+                  .locator('main')
+                  .evaluate((main) => main.scrollWidth <= main.clientWidth),
+              ).toBe(true)
+              await page.screenshot({
+                path: testInfo.outputPath(`contact-${language}.png`),
+                fullPage: true,
+              })
+            }
           }
         } else {
           await expect(page.locator('.export-section')).toHaveCount(0)

@@ -7,7 +7,7 @@ import {
   galleryCopy,
   selectShowcaseNumbers,
 } from './template-content'
-import { overviewCopy, productContactEmail, publicLanguages } from './content'
+import { overviewCopy, publicLanguages } from './content'
 
 describe('public Homepage', () => {
   it('features a stable selection of eight distinct catalog templates', () => {
@@ -179,7 +179,7 @@ describe('public Homepage', () => {
             `${localizedBase}help/`,
             `${localizedBase}privacy/`,
             `${localizedBase}terms/`,
-            `mailto:${productContactEmail}`,
+            `${localizedBase}contact/`,
           ])
           const rights = {
             en: 'All rights reserved.',
