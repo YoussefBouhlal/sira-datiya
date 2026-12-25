@@ -6,13 +6,17 @@ import { productContactCopy, publicLanguages } from './content'
 import { helpCopy } from './help-content'
 import { privacyCopy } from './privacy-content'
 import { termsCopy } from './terms-content'
+import { contactCopy } from './contact-content'
 
 describe('public help pages', () => {
-  for (const page of ['help', 'privacy', 'terms'] as const) {
+  for (const page of ['help', 'privacy', 'terms', 'contact'] as const) {
     for (const language of publicLanguages) {
-      const copy = { help: helpCopy, privacy: privacyCopy, terms: termsCopy }[
-        page
-      ][language]
+      const copy = {
+        help: helpCopy,
+        privacy: privacyCopy,
+        terms: termsCopy,
+        contact: contactCopy,
+      }[page][language]
       for (const base of ['/', '/__pages-e2e__/']) {
         it(`renders ${language} ${page} under ${base} without private storage`, () => {
           const storage = vi
@@ -184,10 +188,18 @@ describe('public help pages', () => {
               )
               const email = contact?.querySelector('a')
               expect(email?.getAttribute('href')).toBe(
-                'mailto:contact@siravuno.com',
+                page === 'contact'
+                  ? 'mailto:contact@siravuno.com'
+                  : `${base}${language === 'en' ? '' : `${language}/`}contact/`,
               )
-              expect(email?.textContent).toBe('contact@siravuno.com')
-              expect(email?.getAttribute('dir')).toBe('ltr')
+              expect(email?.textContent).toBe(
+                page === 'contact'
+                  ? 'contact@siravuno.com'
+                  : contactCopy[language].heading,
+              )
+              expect(email?.getAttribute('dir')).toBe(
+                page === 'contact' ? 'ltr' : null,
+              )
               for (const text of Object.values(productContactCopy[language]))
                 expect(contact?.textContent).toContain(text)
               expect(parsed.querySelector('form')).toBeNull()

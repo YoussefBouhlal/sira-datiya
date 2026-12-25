@@ -45,8 +45,11 @@ independent of private storage. Privacy pages (`/privacy/` in English) describe
 local data, backups, deletion, immediate builder analytics without opt-in, and
 third-party collection limits. The CV storage dialog links to the
 document-language privacy page with the same pending-save guard. Public pages
-remain analytics-free. The Homepages link to contact@siravuno.com; the privacy
-pages identify youssef bouhlal as maintainer and operator. Use the address for
+remain analytics-free. Contact pages (`/contact/`, `/fr/contact/`, and
+`/ar/contact/`) provide an email link to contact@siravuno.com, with no form,
+backend, or submission service. Public footers and the Privacy/Terms contact
+sections link to the matching contact page. The contact and privacy pages
+identify youssef bouhlal as maintainer and operator. Use the address for
 feedback, bug reports, and privacy questions. Do not send CVs, backups, or
 sensitive personal information; no response time is promised. Provider retention
 settings and deployed behavior still need verification; the technical disclosure
@@ -65,7 +68,7 @@ compliance. Moroccan and cross-border protections, legal capacity, guardian
 permission, required operator disclosures, and translation consistency still merit
 independent legal review. No deployment is part of this change.
 
-The build generates fifteen public pages, self-canonicals, reciprocal language
+The build generates eighteen public pages, self-canonicals, reciprocal language
 alternatives, and their sitemap entries. Vite's multi-page mode
 preserves 404 responses for unknown paths locally; verify production hosting
 separately. Regenerate the nine committed fictional template images after relevant

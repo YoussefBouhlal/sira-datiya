@@ -10,6 +10,7 @@ import {
 import { helpCopy } from './help-content.ts'
 import { privacyCopy } from './privacy-content.ts'
 import { termsCopy } from './terms-content.ts'
+import { contactCopy } from './contact-content.ts'
 import { SocialMetadata } from './SocialMetadata.tsx'
 import { publicPagePath } from './paths.ts'
 import { PublicSampleImage } from './PublicSampleImage.tsx'
@@ -23,11 +24,14 @@ export function Help({
 }: {
   base: string
   language: PublicLanguage
-  page?: 'help' | 'privacy' | 'terms'
+  page?: 'help' | 'privacy' | 'terms' | 'contact'
 }) {
-  const copy = { help: helpCopy, privacy: privacyCopy, terms: termsCopy }[page][
-    language
-  ]
+  const copy = {
+    help: helpCopy,
+    privacy: privacyCopy,
+    terms: termsCopy,
+    contact: contactCopy,
+  }[page][language]
   const common = overviewCopy[language]
   const path = `${page}/`
   return (
@@ -94,8 +98,17 @@ export function Help({
                         paragraph === productContactCopy[language].purpose && (
                           <>
                             {' '}
-                            <a href={`mailto:${productContactEmail}`} dir="ltr">
-                              {productContactEmail}
+                            <a
+                              href={
+                                page === 'contact'
+                                  ? `mailto:${productContactEmail}`
+                                  : publicPagePath(base, language, 'contact/')
+                              }
+                              dir={page === 'contact' ? 'ltr' : undefined}
+                            >
+                              {page === 'contact'
+                                ? productContactEmail
+                                : contactCopy[language].heading}
                             </a>
                           </>
                         )}

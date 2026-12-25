@@ -1,4 +1,4 @@
-import { productContactEmail, type PublicLanguage } from './content.ts'
+import { type PublicLanguage } from './content.ts'
 import { builderPath, publicPagePath } from './paths.ts'
 
 const copyrightYear = new Date().getUTCFullYear()
@@ -98,7 +98,7 @@ export function PublicFooter({
                   <a href={`${localizedBase}terms/`}>{copy.terms}</a>
                 </li>
                 <li>
-                  <a href={`mailto:${productContactEmail}`}>{copy.contact}</a>
+                  <a href={`${localizedBase}contact/`}>{copy.contact}</a>
                 </li>
               </ul>
             </div>

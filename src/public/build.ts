@@ -33,6 +33,10 @@ export function publicOverview(base: string): Plugin {
       path: publicPagePath('', language, 'terms/'),
       element: createElement(Help, { base, language, page: 'terms' }),
     },
+    {
+      path: publicPagePath('', language, 'contact/'),
+      element: createElement(Help, { base, language, page: 'contact' }),
+    },
   ])
   const html = (element: ReactElement) =>
     `<!doctype html>${renderToStaticMarkup(element)}`
