@@ -53,7 +53,19 @@ settings and deployed behavior still need verification; the technical disclosure
 is not a legal-compliance claim. Public product-update history remains pending
 confirmed release dates. Candidate-template entry remains unimplemented.
 
-The build generates twelve public pages, self-canonicals, reciprocal language
+Terms of Service are available at `/terms/`, `/fr/terms/`, and `/ar/terms/`,
+linked beside Privacy in public footers and from the Builder's CV storage dialog
+with the same pending-save guard. They remain script-free and independent of
+private storage. They identify the individual operator as based in Morocco and
+distinguish CV ownership and export permissions from rights in Siravuno assets.
+The owner approved the content with an effective date of December 25, 2026 in all
+three languages. Draft notices have been removed; no acceptance checkbox has been
+added. Owner approval is not independent legal review or verification of legal
+compliance. Moroccan and cross-border protections, legal capacity, guardian
+permission, required operator disclosures, and translation consistency still merit
+independent legal review. No deployment is part of this change.
+
+The build generates fifteen public pages, self-canonicals, reciprocal language
 alternatives, and their sitemap entries. Vite's multi-page mode
 preserves 404 responses for unknown paths locally; verify production hosting
 separately. Regenerate the nine committed fictional template images after relevant

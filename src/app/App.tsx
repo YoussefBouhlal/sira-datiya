@@ -504,6 +504,20 @@ export default function App() {
                 {t('Privacy and analytics')}
               </a>
             </p>
+            <p>
+              <a
+                href={publicPagePath(
+                  import.meta.env.BASE_URL,
+                  language,
+                  'terms/',
+                )}
+                onClick={(event) => {
+                  if (!saveBeforeNavigation()) event.preventDefault()
+                }}
+              >
+                {t('Terms of Service')}
+              </a>
+            </p>
           </ConfirmDialog>
         )}
       </div>

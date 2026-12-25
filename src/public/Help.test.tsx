@@ -5,12 +5,14 @@ import { Help } from './Help'
 import { productContactCopy, publicLanguages } from './content'
 import { helpCopy } from './help-content'
 import { privacyCopy } from './privacy-content'
+import { termsCopy } from './terms-content'
 
 describe('public help pages', () => {
-  for (const page of ['help', 'privacy'] as const) {
+  for (const page of ['help', 'privacy', 'terms'] as const) {
     for (const language of publicLanguages) {
-      const copy =
-        page === 'privacy' ? privacyCopy[language] : helpCopy[language]
+      const copy = { help: helpCopy, privacy: privacyCopy, terms: termsCopy }[
+        page
+      ][language]
       for (const base of ['/', '/__pages-e2e__/']) {
         it(`renders ${language} ${page} under ${base} without private storage`, () => {
           const storage = vi
@@ -82,6 +84,39 @@ describe('public help pages', () => {
                 )
             }
             expect(parsed.querySelector('script')).toBeNull()
+            expect(
+              parsed.querySelector(
+                `footer a[href="${base}${language === 'en' ? '' : `${language}/`}terms/"]`,
+              ),
+            ).not.toBeNull()
+            if (page === 'terms') {
+              expect(parsed.getElementById('draft')).toBeNull()
+              expect(
+                parsed.getElementById('effective-date')?.parentElement
+                  ?.textContent,
+              ).toContain(
+                {
+                  en: 'December 25, 2026',
+                  fr: '25 décembre 2026',
+                  ar: '25 ديسمبر 2026',
+                }[language],
+              )
+              expect(parsed.querySelector('main')?.textContent).not.toMatch(
+                /draft|projet|مسودة|pending legal review|avant publication|قبل النشر/i,
+              )
+              expect(copy.description).not.toMatch(/draft|projet|مسودة/i)
+              expect(
+                parsed
+                  .getElementById('storage')
+                  ?.parentElement?.querySelector('a')
+                  ?.getAttribute('href'),
+              ).toBe(
+                `${base}${language === 'en' ? '' : `${language}/`}privacy/`,
+              )
+              expect(
+                termsCopy[language].sections.map((section) => section.id),
+              ).toEqual(termsCopy.en.sections.map((section) => section.id))
+            }
             expect(parsed.querySelector('.template-breadcrumb')).toBeNull()
             expect(parsed.querySelector('.help-contents')).toBeNull()
             if (page === 'help') {

@@ -151,15 +151,20 @@ describe('public Homepage', () => {
             {
               en: [
                 ['CV builder', 'Templates'],
-                ['Help', 'Privacy', 'Contact'],
+                ['Help', 'Privacy', 'Terms of Service', 'Contact'],
               ],
               fr: [
                 ['Créateur de CV', 'Modèles'],
-                ['Aide', 'Confidentialité', 'Contact'],
+                [
+                  'Aide',
+                  'Confidentialité',
+                  'Conditions d’utilisation',
+                  'Contact',
+                ],
               ],
               ar: [
                 ['منشئ السيرة الذاتية', 'القوالب'],
-                ['المساعدة', 'الخصوصية', 'التواصل'],
+                ['المساعدة', 'الخصوصية', 'شروط الخدمة', 'التواصل'],
               ],
             }[language],
           )
@@ -173,6 +178,7 @@ describe('public Homepage', () => {
             `${localizedBase}templates/`,
             `${localizedBase}help/`,
             `${localizedBase}privacy/`,
+            `${localizedBase}terms/`,
             `mailto:${productContactEmail}`,
           ])
           const rights = {
