@@ -14,6 +14,12 @@ import {
   publicTemplateNumbers,
 } from './template-content.ts'
 
+const galleryTitles: Record<PublicLanguage, string> = {
+  en: 'CV Templates for English, French and Arabic | Siravuno',
+  fr: 'Modèles de CV en français, en anglais et en arabe | Siravuno',
+  ar: 'قوالب سيرة ذاتية بالعربية والإنجليزية والفرنسية | Siravuno',
+}
+
 export function TemplatePages({
   base,
   language,
@@ -24,7 +30,7 @@ export function TemplatePages({
   const copy = galleryCopy[language]
   const common = overviewCopy[language]
   const path = 'templates/'
-  const title = copy.heading
+  const title = galleryTitles[language]
   return (
     <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <head>

@@ -167,6 +167,19 @@ export function Overview({
             }).replace(/</g, '\\u003c'),
           }}
         />
+        {base === '/' && language === 'en' && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                name: 'Siravuno',
+                url: canonical,
+              }).replace(/</g, '\\u003c'),
+            }}
+          />
+        )}
         <link rel="canonical" href={canonical} />
         {publicLanguages.map((alternative) => (
           <link

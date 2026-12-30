@@ -77,17 +77,24 @@ async function expectOverviewStructuredData(
   base: string,
   language: PublicLanguage,
 ) {
-  await expect(page.locator('script')).toHaveCount(2)
+  const hasSiteName = base === '/' && language === 'en'
+  const schemaCount = hasSiteName ? 2 : 1
+  await expect(page.locator('script')).toHaveCount(schemaCount + 1)
   await expect(page.locator('script[src]')).toHaveAttribute(
     'src',
     `${base}template-preview.js`,
   )
   const data = page.locator('head > script[type="application/ld+json"]')
-  await expect(data).toHaveCount(1)
-  expect(await data.evaluate((element) => element.getAttributeNames())).toEqual(
-    ['type'],
+  await expect(data).toHaveCount(schemaCount)
+  expect(
+    await data.evaluateAll((elements) =>
+      elements.map((element) => element.getAttributeNames()),
+    ),
+  ).toEqual(hasSiteName ? [['type'], ['type']] : [['type']])
+  const schemas = (await data.allTextContents()).map((value) =>
+    JSON.parse(value),
   )
-  expect(JSON.parse((await data.textContent())!)).toEqual({
+  expect(schemas[0]).toEqual({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     '@id': `https://siravuno.com${base}#application`,
@@ -96,6 +103,13 @@ async function expectOverviewStructuredData(
     inLanguage: ['en', 'fr', 'ar'],
     url: `https://siravuno.com${base}builder/`,
   })
+  if (hasSiteName)
+    expect(schemas[1]).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Siravuno',
+      url: 'https://siravuno.com/',
+    })
 }
 
 test.beforeEach(async ({ context }) => {

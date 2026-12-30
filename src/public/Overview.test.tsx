@@ -43,6 +43,21 @@ describe('public Homepage', () => {
           expect(
             page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
           ).toBe(canonical)
+          const schemas = Array.from(
+            page.querySelectorAll('head > script[type="application/ld+json"]'),
+            (script) => JSON.parse(script.textContent!),
+          )
+          const hasSiteName = base === '/' && language === 'en'
+          expect(schemas.map((schema) => schema['@type'])).toEqual(
+            hasSiteName ? ['WebApplication', 'WebSite'] : ['WebApplication'],
+          )
+          if (hasSiteName)
+            expect(schemas[1]).toEqual({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'Siravuno',
+              url: 'https://siravuno.com/',
+            })
           expect(
             page
               .querySelector('meta[property="og:url"]')
@@ -216,7 +231,7 @@ describe('public Homepage', () => {
         renderToStaticMarkup(<Overview base="/" language="en" showcase={[]} />),
         'text/html',
       )
-      expect(page.querySelectorAll('script')).toHaveLength(2)
+      expect(page.querySelectorAll('script')).toHaveLength(3)
       expect(
         JSON.parse(page.querySelector('script')!.textContent!).description,
       ).toBe(description)
