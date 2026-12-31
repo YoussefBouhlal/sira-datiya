@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Plugin, ViteDevServer } from 'vite'
@@ -10,32 +11,46 @@ import { publicLanguages, type PublicLanguage } from './content.ts'
 import { publicPagePaths, selectShowcaseNumbers } from './template-content.ts'
 import { publicPagePath } from './paths.ts'
 
-export function publicOverview(base: string): Plugin {
+export function publicOverview(
+  base: string,
+  analyticsEnabled: boolean,
+): Plugin {
+  let analyticsChunk: string | undefined
   const showcase = selectShowcaseNumbers()
   const pages = publicLanguages.flatMap((language: PublicLanguage) => [
     {
       path: publicPagePath('', language),
-      element: createElement(Overview, { base, language, showcase }),
+      element: (analyticsScript?: string) =>
+        createElement(Overview, { base, language, showcase, analyticsScript }),
     },
     {
       path: publicPagePath('', language, 'templates/'),
-      element: createElement(TemplatePages, { base, language }),
+      element: (analyticsScript?: string) =>
+        createElement(TemplatePages, { base, language, analyticsScript }),
     },
     {
       path: publicPagePath('', language, 'help/'),
-      element: createElement(Help, { base, language }),
+      element: (analyticsScript?: string) =>
+        createElement(Help, { base, language, analyticsScript }),
     },
     {
       path: publicPagePath('', language, 'privacy/'),
-      element: createElement(Help, { base, language, page: 'privacy' }),
+      element: () => createElement(Help, { base, language, page: 'privacy' }),
     },
     {
       path: publicPagePath('', language, 'terms/'),
-      element: createElement(Help, { base, language, page: 'terms' }),
+      element: (analyticsScript?: string) =>
+        createElement(Help, { base, language, page: 'terms', analyticsScript }),
     },
     {
       path: publicPagePath('', language, 'contact/'),
-      element: createElement(Help, { base, language, page: 'contact' }),
+      element: (analyticsScript?: string) =>
+        createElement(Help, {
+          base,
+          language,
+          page: 'contact',
+          analyticsScript,
+        }),
     },
   ])
   const html = (element: ReactElement) =>
@@ -108,6 +123,20 @@ export function publicOverview(base: string): Plugin {
   ]
   return {
     name: 'siravuno-public-overview',
+    buildStart() {
+      if (
+        analyticsEnabled &&
+        this.environment.config.isProduction &&
+        this.environment.config.command === 'build'
+      ) {
+        analyticsChunk = this.emitFile({
+          type: 'chunk',
+          id: fileURLToPath(
+            new URL('../lib/analytics-entry.ts', import.meta.url),
+          ),
+        })
+      }
+    },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = new URL(request.url || '/', 'http://localhost').pathname
@@ -127,17 +156,20 @@ export function publicOverview(base: string): Plugin {
         )
         if (!page) return next()
         response.setHeader('Content-Type', 'text/html; charset=utf-8')
-        response.end(html(page.element))
+        response.end(html(page.element()))
       })
       return installNotFound(server)
     },
     configurePreviewServer: installNotFound,
     generateBundle() {
+      const analyticsScript = analyticsChunk
+        ? `${base}${this.getFileName(analyticsChunk)}`
+        : undefined
       for (const page of pages)
         this.emitFile({
           type: 'asset',
           fileName: `${page.path}index.html`,
-          source: html(page.element),
+          source: html(page.element(analyticsScript)),
         })
       for (const resource of resources) {
         this.emitFile({

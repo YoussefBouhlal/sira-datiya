@@ -23,9 +23,11 @@ const galleryTitles: Record<PublicLanguage, string> = {
 export function TemplatePages({
   base,
   language,
+  analyticsScript,
 }: {
   base: string
   language: PublicLanguage
+  analyticsScript?: string
 }) {
   const copy = galleryCopy[language]
   const common = overviewCopy[language]
@@ -38,6 +40,7 @@ export function TemplatePages({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={copy.description} />
+        {analyticsScript && <script type="module" src={analyticsScript} />}
         <SocialMetadata
           base={base}
           language={language}

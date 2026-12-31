@@ -3,12 +3,18 @@ type AnalyticsWindow = Window & {
   gtag?: (...parameters: unknown[]) => void
 }
 
+export function normalizeMeasurementId(value: string | undefined) {
+  const id = value?.trim()
+  return id && /^G-[A-Z0-9]+$/.test(id) ? id : ''
+}
+
 export function initializeAnalytics() {
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim()
+  const measurementId = normalizeMeasurementId(
+    import.meta.env.VITE_GA_MEASUREMENT_ID,
+  )
   if (
     !import.meta.env.PROD ||
     !measurementId ||
-    !/^G-[A-Z0-9]+$/.test(measurementId) ||
     document.getElementById('google-analytics')
   )
     return

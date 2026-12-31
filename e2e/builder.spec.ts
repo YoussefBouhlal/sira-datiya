@@ -1,6 +1,7 @@
 import {
   expect,
   test,
+  type BrowserContext,
   type Download,
   type Locator,
   type Page,
@@ -37,6 +38,8 @@ const analyticsEnabled =
 const analyticsScriptURL = analyticsEnabled
   ? `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
   : ''
+const publicAnalyticsModule = 'script[type="module"][src*="/analytics-entry-"]'
+const publicContentScripts = `script:not(#google-analytics):not(${publicAnalyticsModule})`
 
 function expectedPublicPath(
   base: string,
@@ -79,8 +82,8 @@ async function expectOverviewStructuredData(
 ) {
   const hasSiteName = base === '/' && language === 'en'
   const schemaCount = hasSiteName ? 2 : 1
-  await expect(page.locator('script')).toHaveCount(schemaCount + 1)
-  await expect(page.locator('script[src]')).toHaveAttribute(
+  await expect(page.locator(publicContentScripts)).toHaveCount(schemaCount + 1)
+  await expect(page.locator(`${publicContentScripts}[src]`)).toHaveAttribute(
     'src',
     `${base}template-preview.js`,
   )
@@ -112,34 +115,35 @@ async function expectOverviewStructuredData(
     })
 }
 
-test.beforeEach(async ({ context }) => {
+async function stubAnalytics(context: BrowserContext) {
   await context.route('https://**/*', async (route) => {
     if (route.request().url() === analyticsScriptURL)
       await route.fulfill({ contentType: 'application/javascript', body: '' })
     else await route.abort('blockedbyclient')
   })
+}
+
+test.beforeEach(async ({ context }) => {
+  await stubAnalytics(context)
 })
 
-test('analytics is deployment-only and queues a sanitized visit without contacting Google', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto('./builder/?email=private@example.com#secret')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+async function expectAnalytics(page: Page, location: URL, enabled: boolean) {
   const script = page.locator('#google-analytics')
-  if (!analyticsEnabled) {
-    await expect(script).toHaveCount(0)
-    return
+  await expect(script).toHaveCount(enabled ? 1 : 0)
+  if (enabled) {
+    await expect(script).toHaveAttribute('src', analyticsScriptURL)
+    await expect(script).toHaveAttribute('referrerpolicy', 'no-referrer')
   }
-  await expect(script).toHaveCount(1)
-  await expect(script).toHaveAttribute('src', analyticsScriptURL)
   const commands = await page.evaluate(() => {
     const analyticsWindow = window as Window & {
       dataLayer?: ArrayLike<unknown>[]
     }
     return analyticsWindow.dataLayer?.map((entry) => Array.from(entry))
   })
-  const location = new URL('builder/', baseURL!)
+  if (!enabled) {
+    expect(commands).toBeUndefined()
+    return
+  }
   expect(commands).toEqual([
     ['js', expect.any(Date)],
     [
@@ -154,6 +158,59 @@ test('analytics is deployment-only and queues a sanitized visit without contacti
       },
     ],
   ])
+}
+
+test('Builder analytics is deployment-only and queues a sanitized visit without contacting Google', async ({
+  page,
+  baseURL,
+}) => {
+  const location = new URL('builder/?email=private@example.com#secret', baseURL)
+  await page.goto(location.href)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expectAnalytics(page, location, analyticsEnabled)
+})
+
+for (const language of publicLanguages) {
+  test(`public analytics coverage and sanitized page views (${language})`, async ({
+    page,
+    baseURL,
+  }) => {
+    for (const path of publicPagePaths) {
+      const location = new URL(
+        expectedPublicPath('./', language, path),
+        baseURL,
+      )
+      location.search = '?email=private@example.com'
+      location.hash = '#secret'
+      const response = await page.goto(location.href)
+      expect(response?.status()).toBe(200)
+      const enabled = analyticsEnabled && path !== 'privacy/'
+      await expect(page.locator(publicAnalyticsModule)).toHaveCount(
+        enabled ? 1 : 0,
+      )
+      await expectAnalytics(page, location, enabled)
+      if (path === 'privacy/')
+        await expect(page.locator('script')).toHaveCount(0)
+      if (path === 'templates/') {
+        await page.locator('a[data-template-preview]').first().click()
+        await expect(page.getByRole('dialog')).toBeVisible()
+        await expectAnalytics(page, location, enabled)
+      }
+    }
+  })
+}
+
+test('404 documents do not initialize analytics', async ({ page, baseURL }) => {
+  for (const [path, status] of [
+    ['404.html', 200],
+    ['not-a-page/', 404],
+  ] as const) {
+    const location = new URL(path, baseURL)
+    const response = await page.goto(location.href)
+    expect(response?.status()).toBe(status)
+    await expect(page.locator(publicAnalyticsModule)).toHaveCount(0)
+    await expectAnalytics(page, location, false)
+  }
 })
 
 test('public crawler policy allows all crawlers and references the canonical sitemap', async ({
@@ -191,7 +248,9 @@ test('an old root template URL serves the Homepage without redirecting', async (
   expect((await page.goto(url))?.status()).toBe(200)
   await expect(page).toHaveURL(url)
   await expect(page.locator('#showcase [data-template-number]')).toHaveCount(8)
-  await expect(page.locator('script[type="module"]')).toHaveCount(0)
+  await expect(
+    page.locator(`script[type="module"]:not(${publicAnalyticsModule})`),
+  ).toHaveCount(0)
 })
 
 test('custom 404 follows the public page language and preserves English recovery without scripts', async ({
@@ -242,6 +301,7 @@ test('custom 404 follows the public page language and preserves English recovery
       javaScriptEnabled,
     })
     try {
+      await stubAnalytics(context)
       await context.addInitScript(() => {
         localStorage.setItem('siravuno.cv.v1', 'PRIVATE-404-SENTINEL')
         localStorage.setItem('siravuno.language.v1', 'ar')
@@ -475,11 +535,11 @@ test('public social metadata matches every static page and serves its fictional 
             language,
           )
         } else {
-          await expect(page.locator('script')).toHaveCount(
+          await expect(page.locator(publicContentScripts)).toHaveCount(
             path === 'templates/' ? 1 : 0,
           )
           if (path === 'templates/') {
-            await expect(page.locator('script')).toHaveAttribute(
+            await expect(page.locator(publicContentScripts)).toHaveAttribute(
               'src',
               `${new URL(baseURL!).pathname}template-preview.js`,
             )
@@ -733,7 +793,10 @@ for (const language of publicLanguages) {
     )
     const remoteRequests: string[] = []
     page.on('request', (request) => {
-      if (new URL(request.url()).origin !== new URL(baseURL!).origin)
+      if (
+        request.url() !== analyticsScriptURL &&
+        new URL(request.url()).origin !== new URL(baseURL!).origin
+      )
         remoteRequests.push(request.url())
     })
     await page.clock.install()
@@ -871,7 +934,7 @@ for (const language of publicLanguages) {
           'content',
           canonical,
         )
-        await expect(page.locator('script')).toHaveCount(
+        await expect(page.locator(publicContentScripts)).toHaveCount(
           path === 'templates/' ? 1 : 0,
         )
         await expect(page.locator('html')).toHaveAttribute('lang', language)
@@ -1124,7 +1187,10 @@ for (const language of publicLanguages) {
     })
     const remoteRequests: string[] = []
     page.on('request', (request) => {
-      if (new URL(request.url()).origin !== new URL(baseURL!).origin)
+      if (
+        request.url() !== analyticsScriptURL &&
+        new URL(request.url()).origin !== new URL(baseURL!).origin
+      )
         remoteRequests.push(request.url())
     })
     await page.clock.install()

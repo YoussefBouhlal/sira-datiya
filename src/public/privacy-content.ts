@@ -4,7 +4,7 @@ export const privacyCopy = {
   en: {
     heading: 'Siravuno privacy and data',
     description:
-      'How Siravuno stores CVs in your browser, handles backups and deletion, and uses Google Analytics in the builder.',
+      'How Siravuno stores CVs in your browser, handles backups and deletion, and uses Google Analytics on the site.',
     navigation: 'Privacy page language',
     contents: 'On this page',
     sections: [
@@ -26,11 +26,11 @@ export const privacyCopy = {
       },
       {
         id: 'analytics',
-        heading: 'Google Analytics in the builder',
+        heading: 'Google Analytics on Siravuno',
         paragraphs: [
-          'The production builder loads Google Analytics immediately when a valid measurement ID is configured. There is no opt-in prompt. Google can use cookies or similar identifiers and receives technical request, session, and engagement information. This is not anonymous or zero-data collection.',
+          'When a valid measurement ID is configured for the production site, the builder and the English, French, and Arabic home, templates, help, terms, and contact pages load Google Analytics immediately. There is no opt-in prompt. Privacy pages and the 404 page do not load it. Google can use cookies or similar identifiers and receives technical request, session, and engagement information. This is not anonymous or zero-data collection.',
           'The application supplies the site origin and page path without query strings or fragments, a fixed Siravuno page title, and an empty referrer. It disables Google Signals and advertising personalization signals. It does not deliberately send CV fields, portraits, backups, user IDs, or custom editor events to analytics.',
-          'Google’s tag is third-party code running in the builder page. These application settings are not a guarantee that third-party code cannot inspect the page. Collection also depends on the Google property configuration; the maintainer must keep enhanced measurement and additional tags disabled. Public overview, template, help, and privacy pages contain no analytics or executable client scripts and do not read your draft.',
+          'Google’s tag is third-party code running on tracked pages. These application settings do not guarantee that third-party code cannot inspect the page. Collection also depends on the Google property configuration; the maintainer must keep enhanced measurement and additional tags disabled. Siravuno’s public-page code does not read your CV draft.',
         ],
       },
       {
@@ -53,7 +53,7 @@ export const privacyCopy = {
         id: 'scope',
         heading: 'Scope of this disclosure',
         paragraphs: [
-          'Technical disclosure updated December 3, 2026. It describes the application implementation, not a verification of live hosting logs, Google property settings, or retention periods. Provider-specific retention details still need to be supplied by the site owner. This page does not establish legal compliance.',
+          'Technical disclosure updated December 31, 2026. It describes the application implementation, not a verification of live hosting logs, Google property settings, or retention periods. Provider-specific retention details still need to be supplied by the site owner. This page does not establish legal compliance.',
         ],
       },
     ],
@@ -61,7 +61,7 @@ export const privacyCopy = {
   fr: {
     heading: 'Confidentialité et données dans Siravuno',
     description:
-      'Comment Siravuno conserve les CV dans le navigateur, gère les sauvegardes et la suppression, et utilise Google Analytics dans le créateur.',
+      'Comment Siravuno conserve les CV dans le navigateur, gère les sauvegardes et la suppression, et utilise Google Analytics sur le site.',
     navigation: 'Langue de la page de confidentialité',
     contents: 'Sur cette page',
     sections: [
@@ -83,11 +83,11 @@ export const privacyCopy = {
       },
       {
         id: 'analytics',
-        heading: 'Google Analytics dans le créateur',
+        heading: 'Google Analytics sur Siravuno',
         paragraphs: [
-          'Le créateur en production charge immédiatement Google Analytics lorsqu’un identifiant de mesure valide est configuré. Aucun consentement préalable n’est demandé dans l’application. Google peut utiliser des cookies ou identifiants similaires et reçoit des informations techniques, de session et d’engagement. Il ne s’agit pas d’une collecte anonyme ou inexistante.',
+          'Lorsqu’un identifiant de mesure valide est configuré pour le site en production, le créateur et les pages d’accueil, de modèles, d’aide, de conditions d’utilisation et de contact en anglais, en français et en arabe chargent immédiatement Google Analytics. Aucun consentement préalable n’est demandé dans l’application. Les pages de confidentialité et la page d’erreur 404 ne le chargent pas. Google peut utiliser des cookies ou identifiants similaires et reçoit des informations techniques, de session et d’engagement. Il ne s’agit pas d’une collecte anonyme ou inexistante.',
           'L’application fournit l’origine et le chemin de la page sans paramètres ni fragment, un titre fixe Siravuno et un référent vide. Elle désactive les signaux Google et les signaux de personnalisation publicitaire. Elle n’envoie pas volontairement les champs du CV, portraits, sauvegardes, identifiants utilisateur ou événements personnalisés de l’éditeur.',
-          'La balise Google est un code tiers exécuté dans la page du créateur. Ces réglages ne garantissent pas qu’un code tiers ne puisse pas examiner la page. La collecte dépend aussi de la propriété Google : le responsable doit désactiver les mesures améliorées et les balises supplémentaires. Les pages publiques de présentation, modèles, aide et confidentialité ne contiennent ni scripts clients exécutables ni analyse d’audience et ne lisent pas votre brouillon.',
+          'La balise Google est un code tiers exécuté sur les pages mesurées. Ces réglages ne garantissent pas qu’un code tiers ne puisse pas examiner la page. La collecte dépend aussi de la propriété Google : le responsable doit désactiver les mesures améliorées et les balises supplémentaires. Le code des pages publiques de Siravuno ne lit pas votre brouillon de CV.',
         ],
       },
       {
@@ -110,7 +110,7 @@ export const privacyCopy = {
         id: 'scope',
         heading: 'Portée de cette information',
         paragraphs: [
-          'Information technique mise à jour le 3 décembre 2026. Elle décrit le code de l’application, sans vérifier les journaux de l’hébergeur, les réglages Google ou les durées de conservation. Le propriétaire doit encore fournir les durées de conservation des prestataires. Cette page ne démontre pas une conformité juridique.',
+          'Information technique mise à jour le 31 décembre 2026. Elle décrit le code de l’application, sans vérifier les journaux de l’hébergeur, les réglages Google ou les durées de conservation. Le propriétaire doit encore fournir les durées de conservation des prestataires. Cette page ne démontre pas une conformité juridique.',
         ],
       },
     ],
@@ -118,7 +118,7 @@ export const privacyCopy = {
   ar: {
     heading: 'الخصوصية والبيانات في Siravuno',
     description:
-      'كيف يحفظ Siravuno السير الذاتية في المتصفح ويتعامل مع النسخ الاحتياطية والحذف ويستخدم Google Analytics في المنشئ.',
+      'كيف يحفظ Siravuno السير الذاتية في المتصفح ويتعامل مع النسخ الاحتياطية والحذف ويستخدم Google Analytics على الموقع.',
     navigation: 'لغة صفحة الخصوصية',
     contents: 'في هذه الصفحة',
     sections: [
@@ -140,11 +140,11 @@ export const privacyCopy = {
       },
       {
         id: 'analytics',
-        heading: 'Google Analytics في المنشئ',
+        heading: 'Google Analytics على Siravuno',
         paragraphs: [
-          'يحمّل منشئ الإنتاج Google Analytics فورًا عند إعداد معرّف قياس صالح، دون طلب موافقة مسبقة داخل التطبيق. قد تستخدم Google ملفات تعريف الارتباط أو معرّفات مشابهة وتتلقى معلومات تقنية ومعلومات الجلسات والتفاعل. هذا ليس جمعًا مجهولًا أو معدومًا للبيانات.',
+          'عند إعداد معرّف قياس صالح للموقع المنشور، يحمّل المنشئ وصفحات الرئيسية والقوالب والمساعدة وشروط الاستخدام والتواصل بالإنجليزية والفرنسية والعربية Google Analytics فورًا، دون طلب موافقة مسبقة داخل التطبيق. لا تحمّله صفحات الخصوصية ولا صفحة الخطأ 404. قد تستخدم Google ملفات تعريف الارتباط أو معرّفات مشابهة وتتلقى معلومات تقنية ومعلومات الجلسات والتفاعل. هذا ليس جمعًا مجهولًا أو معدومًا للبيانات.',
           'يرسل التطبيق أصل الموقع ومسار الصفحة دون معاملات الاستعلام أو الجزء اللاحق لعلامة التجزئة، وعنوان Siravuno ثابتًا ومرجع إحالة فارغًا. يعطّل إشارات Google وإشارات تخصيص الإعلانات. لا يرسل عمدًا حقول السيرة أو الصور أو النسخ الاحتياطية أو معرّفات المستخدم أو أحداث المحرر المخصصة إلى التحليلات.',
-          'وسم Google شيفرة خارجية تعمل داخل صفحة المنشئ. هذه الإعدادات لا تضمن عدم قدرة شيفرة خارجية على فحص الصفحة. يعتمد الجمع أيضًا على إعدادات خاصية Google؛ يجب على المسؤول تعطيل القياس المحسّن والوسوم الإضافية. صفحات التعريف والقوالب والمساعدة والخصوصية العامة لا تتضمن تحليلات أو نصوصًا برمجية تنفيذية للعميل ولا تقرأ مسودتك.',
+          'وسم Google شيفرة خارجية تعمل على الصفحات التي تشملها التحليلات. لا تضمن هذه الإعدادات أن الشيفرة الخارجية لا تستطيع فحص الصفحة. يعتمد الجمع أيضًا على إعدادات خاصية Google؛ يجب على المسؤول تعطيل القياس المحسّن والوسوم الإضافية. لا تقرأ شيفرة صفحات Siravuno العامة مسودة سيرتك الذاتية.',
         ],
       },
       {
@@ -167,7 +167,7 @@ export const privacyCopy = {
         id: 'scope',
         heading: 'نطاق هذا الإفصاح',
         paragraphs: [
-          'آخر تحديث للإفصاح التقني: 3 ديسمبر 2026. يصف تنفيذ التطبيق ولا يتحقق من سجلات الاستضافة الفعلية أو إعدادات Google أو مدد الاحتفاظ. ما زال على مالك الموقع توفير مدد احتفاظ مزودي الخدمة. لا تثبت هذه الصفحة الامتثال القانوني.',
+          'آخر تحديث للإفصاح التقني: 31 ديسمبر 2026. يصف تنفيذ التطبيق ولا يتحقق من سجلات الاستضافة الفعلية أو إعدادات Google أو مدد الاحتفاظ. ما زال على مالك الموقع توفير مدد احتفاظ مزودي الخدمة. لا تثبت هذه الصفحة الامتثال القانوني.',
         ],
       },
     ],
