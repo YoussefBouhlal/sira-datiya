@@ -129,10 +129,12 @@ export function Overview({
   base,
   language,
   showcase,
+  analyticsScript,
 }: {
   base: string
   language: PublicLanguage
   showcase: readonly string[]
+  analyticsScript?: string
 }) {
   const copy = overviewCopy[language]
   const home = homepageCopy[language]
@@ -147,6 +149,7 @@ export function Overview({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{copy.title}</title>
         <meta name="description" content={copy.description} />
+        {analyticsScript && <script type="module" src={analyticsScript} />}
         <SocialMetadata
           base={base}
           language={language}

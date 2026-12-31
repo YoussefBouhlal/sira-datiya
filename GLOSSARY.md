@@ -67,6 +67,9 @@ _Avoid_: Public overview
 **Builder**:
 The workspace where a person creates, edits, and exports their own CV, distinct from public pages that show fictional samples.
 
+**Measured page view**:
+One load of the Builder or a localized home, templates, help, terms, or contact page. Privacy pages, missing-page screens, and actions within a page, such as opening a template preview or exporting a CV, do not count.
+
 **Editable backup**:
 A copy of a CV draft that a person can restore in the Builder, including on another device. A PDF export is for sharing and is not an editable backup.
 

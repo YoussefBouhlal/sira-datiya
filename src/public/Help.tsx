@@ -21,10 +21,12 @@ export function Help({
   base,
   language,
   page = 'help',
+  analyticsScript,
 }: {
   base: string
   language: PublicLanguage
   page?: 'help' | 'privacy' | 'terms' | 'contact'
+  analyticsScript?: string
 }) {
   const copy = {
     help: helpCopy,
@@ -41,6 +43,7 @@ export function Help({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{copy.heading}</title>
         <meta name="description" content={copy.description} />
+        {analyticsScript && <script type="module" src={analyticsScript} />}
         <SocialMetadata
           base={base}
           language={language}

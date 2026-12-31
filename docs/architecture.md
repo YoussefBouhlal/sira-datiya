@@ -94,10 +94,12 @@ The static Homepage (`/`, `/fr/`, `/ar/`) shares a build-time React entry in
 `src/public`. English public pages use unprefixed URLs such as `/templates/`,
 `/help/`, and `/privacy/`. French and Arabic pages retain `/fr/` and `/ar/`.
 Retired `/en/` page URLs return 404 without redirects.
-Its generated HTML and local CSS/fonts remain independent of the editor and
-analytics. Homepages and template galleries share a small deferred local script
-for enlarged fictional sample previews; their template cards remain direct
-Builder links without JavaScript. Other ordinary public pages need no scripts.
+Its generated HTML and local CSS/fonts remain independent of the editor. Homepages
+and template galleries share a small deferred local script for enlarged fictional
+sample previews; their template cards remain direct Builder links without
+JavaScript. In configured production builds, the 15 measured public pages load
+a separate module that shares the Builder's analytics initializer. Privacy pages
+and the 404 do not load it. See [deployment analytics](analytics.md).
 `src/public/content.ts` owns the public language list and translated copy without
 importing editor messages or document state. Each route selects its content,
 metadata, direction, and fictional preview explicitly. Ordinary language links
@@ -124,7 +126,7 @@ The same renderer accepts `page: 'privacy'` for `/<language>/privacy/`, with
 independent translated disclosures in `src/public/privacy-content.ts`. Privacy
 describes the actual analytics boundary, local deletion, and outstanding owner
 details without promising legal compliance or third-party isolation.
-`src/public/build.ts` emits all twelve pages and a sitemap containing only those public URLs.
+`src/public/build.ts` emits all 18 public pages and a sitemap containing only those public URLs.
 The same assets are served in development. Vite uses multi-page mode, not an SPA
 fallback, so unknown paths return 404 in development and production preview.
 Production hosting must be checked separately. Arabic HTML is RTL and uses the

@@ -7,8 +7,8 @@ free. No account or subscription is required. This describes the current offerin
 not a promise of permanent pricing. The English, French, and Arabic public
 overviews describe the product, supported languages, accounts and pricing,
 browser storage, PDF export, and limitations. On-device CV processing does not
-mean zero data collection: the production builder can load Google Analytics as
-disclosed on the privacy pages; public pages remain analytics-free.
+mean zero data collection: the production Builder and selected public pages can
+load Google Analytics as disclosed on the Privacy pages.
 
 **Live app:** [Open Siravuno](http://siravuno.com/)
 
@@ -40,12 +40,12 @@ English public pages have no language prefix; the French and Arabic versions use
 `/fr/` and `/ar/`. Retired `/en/` page URLs return 404 without redirects.
 Help pages (`/help/` in English) explain autosave limits, editable JSON backups,
 confirmed restore, PDF review, language behavior, and recovery from saving problems.
-They are linked from overviews and template pages and remain script-free and
-independent of private storage. Privacy pages (`/privacy/` in English) describe
-local data, backups, deletion, immediate builder analytics without opt-in, and
-third-party collection limits. The CV storage dialog links to the
-document-language privacy page with the same pending-save guard. Public pages
-remain analytics-free. Contact pages (`/contact/`, `/fr/contact/`, and
+They are linked from overviews and template pages and do not read the saved CV.
+Privacy pages (`/privacy/` in English) describe local data, backups, deletion,
+immediate analytics without opt-in, and third-party collection limits. The CV
+storage dialog links to the document-language privacy page with the same
+pending-save guard. The Privacy pages and the 404 page do not load analytics.
+Contact pages (`/contact/`, `/fr/contact/`, and
 `/ar/contact/`) provide an email link to contact@siravuno.com, with no form,
 backend, or submission service. Public footers and the Privacy/Terms contact
 sections link to the matching contact page. The contact and privacy pages
