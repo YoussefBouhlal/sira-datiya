@@ -6,6 +6,12 @@ import { publicLanguages } from './content'
 import { galleryCopy } from './template-content'
 import { templateRegistry } from '../templates/registry'
 
+const expectedTitles = {
+  en: 'CV Templates for English, French and Arabic | Siravuno',
+  fr: 'Modèles de CV en français, en anglais et en arabe | Siravuno',
+  ar: 'قوالب سيرة ذاتية بالعربية والإنجليزية والفرنسية | Siravuno',
+}
+
 describe('public template pages', () => {
   for (const language of publicLanguages) {
     for (const base of ['/', '/__pages-e2e__/']) {
@@ -28,7 +34,15 @@ describe('public template pages', () => {
           expect(parsed.querySelector('h1')?.textContent).toBe(
             galleryCopy[language].heading,
           )
-          expect(parsed.title).toBe(galleryCopy[language].heading)
+          expect(parsed.title).toBe(expectedTitles[language])
+          for (const selector of [
+            'meta[property="og:title"]',
+            'meta[name="twitter:title"]',
+          ]) {
+            expect(
+              parsed.querySelector(selector)?.getAttribute('content'),
+            ).toBe(expectedTitles[language])
+          }
           expect(
             parsed
               .querySelector('meta[name="description"]')
